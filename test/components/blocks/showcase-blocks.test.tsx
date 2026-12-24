@@ -7,6 +7,7 @@ import { Flow } from "@donaldgifford/design-system/blocks/flow";
 import { Dot, List, ListRow } from "@donaldgifford/design-system/blocks/list-row";
 import { ProgressBar } from "@donaldgifford/design-system/blocks/progress-bar";
 import { StatStrip } from "@donaldgifford/design-system/blocks/stat-strip";
+import { Time, TimeZoneProvider, TimeZoneToggle } from "@donaldgifford/design-system/blocks/time";
 import { Changelog, Timeline } from "@donaldgifford/design-system/blocks/timeline";
 import { tokenize } from "@donaldgifford/design-system/lib/highlight";
 import { IconCpu, IconRocket } from "@tabler/icons-react";
@@ -175,6 +176,32 @@ describe("Timeline and Changelog", () => {
     expect(screen.getByText("high risk")).toHaveAttribute("data-variant", "destructive");
     expect(screen.getByText("v1.4.0")).toBeInTheDocument();
     expect(screen.getByText("ui")).toHaveAttribute("data-variant", "info");
+    await expectNoA11yViolations(container);
+  });
+
+  test("a Time in an entry follows the zone toggle", async () => {
+    const iso = "2026-10-01T23:30:00Z";
+    const { container } = render(
+      <TimeZoneProvider initial="local" storageKey="test.timeline.zone">
+        <main>
+          <TimeZoneToggle />
+          <Timeline
+            items={[{ id: "1", actor: "kim", verb: "approved", when: <Time iso={iso} /> }]}
+          />
+          <Changelog
+            items={[{ id: "r1", date: <Time iso={iso} style="date" />, title: "v1.4.0" }]}
+          />
+        </main>
+      </TimeZoneProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "UTC" }));
+    const when = container.querySelector("[data-slot=timeline] time");
+    expect(when).toHaveAttribute("datetime", iso);
+    expect(when).toHaveTextContent("2026-10-01 23:30");
+    expect(when?.getAttribute("title")).toEndWith("local");
+    expect(container.querySelector("[data-slot=changelog] time")).toHaveTextContent("2026-10-01");
+    await userEvent.click(screen.getByRole("button", { name: "Local" }));
+    expect(when?.getAttribute("title")).toBe("2026-10-01 23:30 UTC");
     await expectNoA11yViolations(container);
   });
 });
