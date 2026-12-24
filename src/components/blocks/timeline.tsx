@@ -25,7 +25,11 @@ export interface TimelineItem {
   object?: ReactNode | undefined;
   /** A line under the headline. */
   detail?: ReactNode | undefined;
-  when: string;
+  /**
+   * When it happened: text such as "yesterday", or a `Time`, which follows
+   * the Local/UTC choice: `when: <Time iso={event.at} />`.
+   */
+  when: ReactNode;
   tags?: readonly TimelineTag[] | undefined;
   icon?: TablerIcon | undefined;
   /** Tints the avatar: a decision, a failure, a system actor. */
@@ -34,7 +38,8 @@ export interface TimelineItem {
 
 export interface ChangelogItem {
   id: string;
-  date: string;
+  /** The day, as text or a `Time`: `date: <Time iso={release.at} style="date" />`. */
+  date: ReactNode;
   title: string;
   detail?: ReactNode | undefined;
   tags?: readonly TimelineTag[] | undefined;

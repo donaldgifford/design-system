@@ -1,3 +1,4 @@
+import { Time, TimeZoneProvider, TimeZoneToggle } from "@donaldgifford/design-system/blocks/time";
 import { Changelog, Timeline } from "@donaldgifford/design-system/blocks/timeline";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconCheck, IconGitBranch, IconShieldCheck, IconX } from "@tabler/icons-react";
@@ -93,6 +94,41 @@ export const Initials: Story = {
   },
 };
 
+/**
+ * `when` as a `Time`: the switch moves every row between local and UTC,
+ * and hovering a time gives the other zone.
+ */
+export const Zoned: Story = {
+  render: (args) => (
+    <TimeZoneProvider initial="utc" storageKey="story.timeline.zone">
+      <div className="mb-4 flex justify-end">
+        <TimeZoneToggle />
+      </div>
+      <Timeline {...args} />
+    </TimeZoneProvider>
+  ),
+  args: {
+    items: [
+      {
+        id: "1",
+        actor: "sam lee",
+        verb: "opened",
+        object: "the change",
+        when: <Time iso="2026-11-24T10:41:02Z" />,
+      },
+      {
+        id: "2",
+        actor: "kim",
+        verb: "approved",
+        object: "the change",
+        when: <Time iso="2026-11-24T23:15:40Z" />,
+        tone: "success",
+        icon: IconCheck,
+      },
+    ],
+  },
+};
+
 /** The sibling block: dated releases on a rail, the newest marked. */
 export const ChangelogList: Story = {
   render: () => (
@@ -116,6 +152,27 @@ export const ChangelogList: Story = {
           date: "2026-10-01",
           title: "Gated promotions",
           detail: "A release waits for approval before it reaches production.",
+        },
+      ]}
+    />
+  ),
+};
+
+/** `date` as a `Time`, for a list whose dates come from an API. */
+export const ChangelogTimes: Story = {
+  render: () => (
+    <Changelog
+      items={[
+        {
+          id: "c1",
+          date: <Time iso="2026-10-25T09:00:00Z" style="date" />,
+          title: "Single sign-on",
+          detail: "Sign in with your identity provider; sessions last eight hours.",
+        },
+        {
+          id: "c2",
+          date: <Time iso="2026-10-21T09:00:00Z" style="date" />,
+          title: "Clusters register automatically",
         },
       ]}
     />
