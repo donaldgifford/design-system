@@ -110,7 +110,7 @@ export const allowlist: readonly Allowed[] = [
   {
     file: "blocks/timeline.tsx",
     rule: "arbitrary",
-    match: "left-[calc(4.5rem+7px)]",
+    match: "left-[calc(4.5rem+20px)]",
     reason: "the rail under the changelog's markers",
   },
   { file: "blocks/timeline.tsx", rule: "arbitrary", match: "border-[1.5px]", reason: stroke },
