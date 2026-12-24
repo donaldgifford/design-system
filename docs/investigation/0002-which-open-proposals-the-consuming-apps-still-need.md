@@ -287,11 +287,15 @@ server code and no workspace.
 ### Gaps boop recorded but never filed
 
 boop's IMPL-0005 (12.7) lists more gaps and defers filing them to a person.
-Two still have workarounds in boop's code:
+Two have workarounds in boop's code, and one of them is a real gap:
 
 - `FilterChip` has no removable form. boop wrote `RemovableChip`, used in four
   views (findings, imports, pulls, waiting).
-- A link inside a `ListRow` needs `relative z-10` to be clickable.
+  Filed as #46.
+- A link inside a `ListRow` carries `relative z-10`. This is not a gap today:
+  the class only matters when the row itself is clickable, and boop's two rows
+  with links inside them are not. boop can drop it. (Corrected 2026-12-24;
+  this was first listed as a confirmed gap.)
 
 The rest of that list (a `DataTable` caption, a debounced search input,
 `SegmentedControl` on narrow screens) was not checked against 0.6.0.
@@ -332,8 +336,9 @@ gains is deleted duplicates, not unblocked features.
    the fifth UI, whose sign-in code is the closest to spt's. The RFC decides
    whether #44's browser-side helpers (the query defaults and API client) go
    in it too.
-4. Split `check-tokens` out of #44 into its own issue.
-5. File boop's two confirmed gaps as issues.
+4. Split `check-tokens` out of #44 into its own issue (#47).
+5. File boop's one confirmed gap, the removable `FilterChip`, as an issue
+   (#46).
 
 ### Settled in review
 
