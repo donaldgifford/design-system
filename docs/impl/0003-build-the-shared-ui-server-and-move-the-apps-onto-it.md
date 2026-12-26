@@ -191,7 +191,7 @@ is tested against.
       not again as malformed
 - [x] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
       another name, accept none
-- [ ] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
+- [x] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
       prefixes; `securityHeaders` with `imgSrc`, `styleSrc` and
       `base-uri 'self'`
 - [ ] `./health`: named checks and `upstreamCheck`
