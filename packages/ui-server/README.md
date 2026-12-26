@@ -244,7 +244,8 @@ sources for images and styles, and nothing else can be loosened.
 
 `serviceName` is required. `defaultSampler` applies when the environment names no
 sampler, such as `{ name: "parentbased_traceidratio", ratio: 0.1 }` for a tenth
-of requests. Without it, every request is traced. Spans carry the route's
+of requests. Without it, every request is traced. `shutdown()` gives up after 5
+seconds, or `shutdownMs`. Spans carry the route's
 pattern, and never a path, query, header or body.
 
 ## Moving an app over

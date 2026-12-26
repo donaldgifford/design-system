@@ -341,8 +341,10 @@ app takes it.
 
 > **Blocked since 2026-12-26** on merging #58 to #63. The tasks still open here,
 > and phases 7 to 10, need the published package. Tried ahead of that with the
-> packed tarball: the README's app on TypeScript 5.9 and 7, and an image on a
-> read-only filesystem.
+> packed tarball: the README's app on TypeScript 5.9 and 7, an image on a
+> read-only filesystem, and boop's own tests on a scratch copy of its server. They
+> failed only where DESIGN-0001 changes behaviour, or where they need its API
+> contract.
 
 <!--docz:tasks:start-->
 #### Tasks
@@ -445,6 +447,8 @@ own image there.
       issuer as a process. Import `startMockIssuer` from the package
 - [ ] Update the test issuer's image. It copies `mock-issuer.ts` and clears
       `.npmrc` today, so it needs the package and the build secret, in CI too
+- [ ] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
+      issuer's own `groups` option is gone, and TypeScript doesn't flag it there
 - [ ] Update the UI's own image the same way
 - [ ] Run the Playwright suite, then deploy and make phase 7's checks that apply
 
