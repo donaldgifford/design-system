@@ -1,0 +1,89 @@
+{
+  "name": "@donaldgifford/ui-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The server in front of the apps built on the design system: sign-in, sessions, an API proxy, static files and tracing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/donaldgifford/design-system.git",
+    "directory": "packages/ui-server"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/",
+    "access": "public"
+  },
+  "sideEffects": false,
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/fixtures"
+  ],
+  "exports": {
+    "./config": "./src/config.ts",
+    "./health": "./src/health.ts",
+    "./log": "./src/log.ts",
+    "./oidc": "./src/oidc.ts",
+    "./proxy": "./src/proxy.ts",
+    "./redirect": "./src/redirect.ts",
+    "./session": "./src/session.ts",
+    "./static": "./src/static.ts",
+    "./telemetry": "./src/telemetry.ts",
+    "./testing": "./src/testing/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "jose": "6.2.18",
+    "openid-client": "6.9.1"
+  },
+  "devDependencies": {
+    "@hono/otel": "1.4.1",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@opentelemetry/core": "3.2.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "0.303.0",
+    "@opentelemetry/resources": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
+    "@types/bun": "1.4.3",
+    "hono": "4.13.19",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "@hono/otel": "^1.4.1",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/context-async-hooks": "^3.1.2",
+    "@opentelemetry/core": "^3.1.2",
+    "@opentelemetry/exporter-trace-otlp-proto": ">=0.302.0 <1",
+    "@opentelemetry/resources": "^3.1.2",
+    "@opentelemetry/sdk-trace": "^3.1.2",
+    "hono": "^4.13.0"
+  },
+  "peerDependenciesMeta": {
+    "@hono/otel": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "@opentelemetry/context-async-hooks": {
+      "optional": true
+    },
+    "@opentelemetry/core": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-trace-otlp-proto": {
+      "optional": true
+    },
+    "@opentelemetry/resources": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-trace": {
+      "optional": true
+    }
+  }
+}

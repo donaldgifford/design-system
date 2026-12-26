@@ -1,7 +1,7 @@
 ---
 id: IMPL-0003
 title: "Build the shared UI server and move the apps onto it"
-status: Draft
+status: In Progress
 author: Donald Gifford
 created: 2026-12-26
 ---
@@ -138,23 +138,25 @@ without changing the design system.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
+- [x] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
       `"."` is needed, or `changeset version` fails
-- [ ] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
+- [x] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
       `publishConfig`, `repository` with its directory, `files`, `exports`, and
       `test` and `typecheck` scripts
-- [ ] Add its dependencies: `jose` and `openid-client` at exact versions,
+- [x] Add its dependencies: `jose` and `openid-client` at exact versions,
       `hono` as a peer, `@hono/otel` and OpenTelemetry as optional peers
-- [ ] Add its `tsconfig.json` with the root's strict settings, no JSX, and
+- [x] Add its `tsconfig.json` with the root's strict settings, no JSX, and
       `bunfig.toml` with no preload
-- [ ] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
+- [x] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
       and the `just test` recipe, keeping its arguments working
-- [ ] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
+      Done as: `pathIgnorePatterns` in the root `bunfig.toml`, so `bun test`
+      skips `packages/` however it is called.
+- [x] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
-- [ ] Add a test that neither package imports the other
-- [ ] Add the new `package.json` to the labeler, and check that Renovate picks
+- [x] Add a test that neither package imports the other
+- [x] Add the new `package.json` to the labeler, and check that Renovate picks
       it up
-- [ ] README: the second package, the `<package>@<version>` tags that replace
+- [x] README: the second package, the `<package>@<version>` tags that replace
       `v0.7.0`, and which package a changeset names
 
 <!--docz:tasks:end-->
