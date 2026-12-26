@@ -195,10 +195,10 @@ is tested against.
       prefixes; `securityHeaders` with `imgSrc`, `styleSrc` and
       `base-uri 'self'`
 - [x] `./health`: named checks and `upstreamCheck`
-- [ ] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
+- [x] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
       options, refresh token rotation on or off, and a way to make the issuer
       refuse or stop answering
-- [ ] Move boop's tests for these modules, with its names as test values
+- [x] Move boop's tests for these modules, with its names as test values
 - [x] Add a cookie sealed by boop's current code as a fixture, and test that it
       opens
 
