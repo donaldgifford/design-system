@@ -271,18 +271,18 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `mountProxy` in the order of the flowchart in DESIGN-0001, with `writes`
+- [x] `mountProxy` in the order of the flowchart in DESIGN-0001, with `writes`
       required
-- [ ] Path templates that refuse encoded slashes, backslashes and dot segments
-- [ ] Refusals as RFC 9457 problems with the request id
-- [ ] Header filtering both ways, with the caller's trace headers dropped even
+- [x] Path templates that refuse encoded slashes, backslashes and dot segments
+- [x] Refusals as RFC 9457 problems with the request id
+- [x] Header filtering both ways, with the caller's trace headers dropped even
       when the app isn't traced
-- [ ] `callerBearer`, `maxBodyBytes`, `propagate`, and cancelling the API call
+- [x] `callerBearer`, `maxBodyBytes`, `propagate`, and cancelling the API call
       when the browser goes away
-- [ ] No token on public reads
+- [x] No token on public reads
 - [ ] `checkWrites` in `./testing`: every write in the OpenAPI document is
       allowed or refused by name, and every listed one exists
-- [ ] Move boop's proxy tests, and add one for each refusal that checks nothing
+- [x] Move boop's proxy tests, and add one for each refusal that checks nothing
       reached the API
 
 <!--docz:tasks:end-->
