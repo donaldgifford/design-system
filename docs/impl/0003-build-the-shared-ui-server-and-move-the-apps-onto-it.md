@@ -156,7 +156,7 @@ without changing the design system.
 - [x] Add a test that neither package imports the other
 - [x] Add the new `package.json` to the labeler, and check that Renovate picks
       it up
-- [ ] README: the second package, the `<package>@<version>` tags that replace
+- [x] README: the second package, the `<package>@<version>` tags that replace
       `v0.7.0`, and which package a changeset names
 
 <!--docz:tasks:end-->
