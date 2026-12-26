@@ -342,7 +342,7 @@ app takes it.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `packages/ui-server/README.md`: installing, a whole `app.ts`, each
+- [x] `packages/ui-server/README.md`: installing, a whole `app.ts`, each
       option, and how to move an app over
 - [ ] Release any waiting design system changes first
 - [ ] In one pull request: remove `private`, run `changeset pre enter next`,
