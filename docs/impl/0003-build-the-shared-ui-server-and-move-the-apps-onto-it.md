@@ -316,7 +316,7 @@ is tested against.
 - [x] `injectTraceContext` for the proxy's `propagate`
 - [x] Move boop's telemetry tests, and add one that searches every exported
       span for a path and a query
-- [ ] A test that `./proxy` and `./oidc` load with OpenTelemetry not installed
+- [x] A test that `./proxy` and `./oidc` load with OpenTelemetry not installed
 
 <!--docz:tasks:end-->
 
