@@ -478,6 +478,9 @@ headers, bodies, paths or query strings are recorded. Spans carry the route
 pattern only, because a path can name a repository. For boop this drops the path
 it records today.
 
+A request continues the caller's trace. Baggage is not propagated: nothing here
+sets any, so it would only pass on what the caller sent.
+
 ### Testing helpers
 
 `./testing` is for tests and local development, never for production code. It

@@ -309,12 +309,12 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `startTelemetry` with `serviceName` required and `defaultSampler`
-- [ ] `OTEL_TRACES_EXPORTER=none`, and a log line for the first failed export
-- [ ] `tracing()` that records the route pattern and no path, query, header or
+- [x] `startTelemetry` with `serviceName` required and `defaultSampler`
+- [x] `OTEL_TRACES_EXPORTER=none`, and a log line for the first failed export
+- [x] `tracing()` that records the route pattern and no path, query, header or
       body
-- [ ] `injectTraceContext` for the proxy's `propagate`
-- [ ] Move boop's telemetry tests, and add one that searches every exported
+- [x] `injectTraceContext` for the proxy's `propagate`
+- [x] Move boop's telemetry tests, and add one that searches every exported
       span for a path and a query
 - [ ] A test that `./proxy` and `./oidc` load with OpenTelemetry not installed
 
