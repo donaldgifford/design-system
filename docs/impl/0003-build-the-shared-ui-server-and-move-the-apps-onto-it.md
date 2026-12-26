@@ -342,8 +342,8 @@ app takes it.
 > **Blocked since 2026-12-26** on merging #58 to #63. The tasks still open here,
 > and phases 7 to 10, need the published package. Tried ahead of that with the
 > packed tarball: the README's app on TypeScript 5.9 and 7, an image on a
-> read-only filesystem, and boop's own tests on a scratch copy of its server. They
-> failed only where DESIGN-0001 changes behaviour, or where they need its API
+> read-only filesystem, and boop's and spt's own tests on scratch copies of
+> their servers. They failed only where DESIGN-0001 changes behaviour, or where they need their API
 > contract.
 
 <!--docz:tasks:start-->
@@ -395,6 +395,8 @@ list with bodies, a group check, a no-access page and an extra image source.
 - [ ] Turn on telemetry and add the `OTEL_*` variables to its deployment
 - [ ] Delete the copied modules and their tests. Keep the app's own: write list
       against its contract, session route, and one sign-in run
+- [ ] In the tests that stay, set the mock issuer's `apiAudience`, since its access
+      tokens are JWTs only with one, and pass groups as `user: { groups }`
 - [ ] Add a test that opens a cookie sealed by spt's current release
 - [ ] Update the image: the runtime install gets the build secret
 - [ ] Deploy, and check the list below
