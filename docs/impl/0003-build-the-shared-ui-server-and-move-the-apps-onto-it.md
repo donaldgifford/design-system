@@ -154,7 +154,7 @@ without changing the design system.
 - [x] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
 - [x] Add a test that neither package imports the other
-- [ ] Add the new `package.json` to the labeler, and check that Renovate picks
+- [x] Add the new `package.json` to the labeler, and check that Renovate picks
       it up
 - [ ] README: the second package, the `<package>@<version>` tags that replace
       `v0.7.0`, and which package a changeset names
