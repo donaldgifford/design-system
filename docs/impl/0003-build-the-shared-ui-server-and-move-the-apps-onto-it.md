@@ -184,7 +184,7 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
+- [x] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
       `log.ts` in `biome.json`, which the root rules refuse
 - [ ] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
       `readSession`, `readOidc`. A variable that is missing is reported once,
