@@ -194,7 +194,7 @@ is tested against.
 - [x] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
       prefixes; `securityHeaders` with `imgSrc`, `styleSrc` and
       `base-uri 'self'`
-- [ ] `./health`: named checks and `upstreamCheck`
+- [x] `./health`: named checks and `upstreamCheck`
 - [ ] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
       options, refresh token rotation on or off, and a way to make the issuer
       refuse or stop answering
