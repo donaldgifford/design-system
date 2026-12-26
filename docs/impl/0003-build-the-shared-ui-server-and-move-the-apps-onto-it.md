@@ -153,7 +153,7 @@ without changing the design system.
       skips `packages/` however it is called.
 - [x] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
-- [ ] Add a test that neither package imports the other
+- [x] Add a test that neither package imports the other
 - [ ] Add the new `package.json` to the labeler, and check that Renovate picks
       it up
 - [ ] README: the second package, the `<package>@<version>` tags that replace
