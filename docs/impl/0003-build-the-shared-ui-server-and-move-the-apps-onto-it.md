@@ -138,14 +138,14 @@ without changing the design system.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
+- [x] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
       `"."` is needed, or `changeset version` fails
-- [ ] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
+- [x] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
       `publishConfig`, `repository` with its directory, `files`, `exports`, and
       `test` and `typecheck` scripts
-- [ ] Add its dependencies: `jose` and `openid-client` at exact versions,
+- [x] Add its dependencies: `jose` and `openid-client` at exact versions,
       `hono` as a peer, `@hono/otel` and OpenTelemetry as optional peers
-- [ ] Add its `tsconfig.json` with the root's strict settings, no JSX, and
+- [x] Add its `tsconfig.json` with the root's strict settings, no JSX, and
       `bunfig.toml` with no preload
 - [ ] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
       and the `just test` recipe, keeping its arguments working
