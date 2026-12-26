@@ -34,5 +34,6 @@ docz create design "Your Design Title"
 <!-- markdownlint-disable MD013 -->
 | ID | Title | Status | Date | Author | Link |
 | --- | --- | --- | --- | --- | --- |
+| DESIGN-0001 | Shared UI server: modules, sign-in, sessions and the API proxy | Approved | 2026-12-26 | Donald Gifford | [0001-shared-ui-server-modules-sign-in-sessions-and-the-api-proxy.md](0001-shared-ui-server-modules-sign-in-sessions-and-the-api-proxy.md) |
 <!-- markdownlint-restore -->
 <!-- END DOCZ AUTO-GENERATED -->
