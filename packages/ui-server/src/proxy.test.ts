@@ -287,13 +287,6 @@ describe("headers", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
 
-  test("a redirect from the API is passed on, not followed", async () => {
-    const reply = () => new Response(null, { status: 302, headers: { location: "/elsewhere" } });
-    const res = await setup({ reply }).browser.request("/api/v1/items");
-    expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("/elsewhere");
-  });
-
   test("X-Request-ID is passed on, and made when there is none", async () => {
     const reply = () => new Response("ok", { headers: { "x-request-id": "the-api's" } });
     const { browser, sent } = setup({ reply });
@@ -340,6 +333,13 @@ describe("over the network", () => {
     expect(await next()).toBe("first");
     gate.resolve();
     expect(await next()).toBe("second");
+  });
+
+  test("a redirect from the API is passed on, not followed", async () => {
+    const upstream = serve(() => Response.redirect("/api/v1/elsewhere", 302));
+    const res = await setup({ upstream, fetch }).browser.request("/api/v1/items");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/api/v1/elsewhere");
   });
 
   test("the API's request is cancelled when the browser goes away", async () => {
