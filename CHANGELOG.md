@@ -1,5 +1,43 @@
 # @donaldgifford/design-system
 
+## 0.7.0
+
+### Minor Changes
+
+- [#49](https://github.com/donaldgifford/design-system/pull/49) [`661e84c`](https://github.com/donaldgifford/design-system/commit/661e84c7be9fbf6cba95ebf21a0ae2b3c54dc9a2) Thanks [@donaldgifford](https://github.com/donaldgifford)! - `blocks/list-card`: `ListCard`, a list from an API in a card with the states
+  it goes through: a skeleton while the first page loads, a line when there is
+  nothing, the rows with "Load more" under them, and the problem with a retry
+  when a request fails. It takes a `list` in the shape of a TanStack infinite
+  query with its pages flattened into `items`, and does not import that library.
+  The rows stay in the API's order and the headers do not sort.
+
+- [#54](https://github.com/donaldgifford/design-system/pull/54) [`8246b0d`](https://github.com/donaldgifford/design-system/commit/8246b0d3e3d827a008e9168f8329c8dba231be88) Thanks [@donaldgifford](https://github.com/donaldgifford)! - `blocks/model-output`: `ModelOutput`, a frame around text a model wrote. It
+  always carries the label "model output", the model and the prompt version. It
+  takes strings and not children, so no markup can be passed in; it cuts each
+  statement at `maxLength` (2000 by default), wraps unbroken text and drops
+  bidirectional control characters (`stripBidi`, also exported).
+
+- [#52](https://github.com/donaldgifford/design-system/pull/52) [`eb94a45`](https://github.com/donaldgifford/design-system/commit/eb94a4559e365f5790cbc0070bf50844219ef830) Thanks [@donaldgifford](https://github.com/donaldgifford)! - `blocks/severity-counts`: `SeverityCounts`, counts by severity on one line,
+  `2C 1H 4M`, most severe first with zeros left out. The letter carries the
+  severity as well as the color, and a screen reader hears the words. `tally`,
+  which gives the same counts as text, `SEVERITIES` and the types are exported
+  too.
+
+- [#55](https://github.com/donaldgifford/design-system/pull/55) [`feaa05c`](https://github.com/donaldgifford/design-system/commit/feaa05c4c404c018c37fe8d35a8331b38c4a4d32) Thanks [@donaldgifford](https://github.com/donaldgifford)! - `blocks/slot-meter`: `SlotMeter`, a small number of slots with a cell each:
+  filled, free, and dashed for the reserved ones at the end, then `3/5` and `+2`
+  when more are waiting than fit. It is one `meter` to a screen reader.
+  `reservedLabel` says what the reserved slots are for, and `slotText` gives the
+  reading in words.
+
+- [#50](https://github.com/donaldgifford/design-system/pull/50) [`6a4e220`](https://github.com/donaldgifford/design-system/commit/6a4e22045de6309a28303870b67bfd3306dfc314) Thanks [@donaldgifford](https://github.com/donaldgifford)! - `TimelineItem.when` and `ChangelogItem.date` take a `ReactNode`, so a row's
+  time can be a `Time` and follow the Local/UTC choice like the rest of the
+  page: `when: <Time iso={event.at} />`. Text still works.
+
+### Patch Changes
+
+- [#53](https://github.com/donaldgifford/design-system/pull/53) [`e051c78`](https://github.com/donaldgifford/design-system/commit/e051c781d4e147b1f9bccf5c3499749ae3b1d3be) Thanks [@donaldgifford](https://github.com/donaldgifford)! - `Changelog`'s rail runs through its markers. It was drawn 14px to their left,
+  because its offset left out the gap between the date and the marker.
+
 ## 0.6.0
 
 ### Minor Changes
