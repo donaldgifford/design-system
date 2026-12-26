@@ -227,24 +227,24 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Failing tests for the four faults: parallel calls near expiry, a short
+- [x] Failing tests for the four faults: parallel calls near expiry, a short
       issuer outage, two tabs signing in, and sign-in while the issuer is down
 - [x] Issuer discovery that retries after a failure, and `ready()`
-- [ ] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
+- [x] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
       `Retry-After` when the issuer is down
-- [ ] `/auth/callback`: exchange the code once, accept the old login cookie
+- [x] `/auth/callback`: exchange the code once, accept the old login cookie
       name, and log the issuer's error code
-- [ ] `extra` at sign-in and each refresh, `admit` at sign-in only,
+- [x] `extra` at sign-in and each refresh, `admit` at sign-in only,
       `noAccessPage` and `groupsOf`
-- [ ] `token(c)`: one shared refresh per refresh token, kept for 30 seconds,
+- [x] `token(c)`: one shared refresh per refresh token, kept for 30 seconds,
       refusals too. Use a token that still works, and never delete the session
       cookie
-- [ ] `/auth/logout`: Origin check, revocation, and both `signOut` settings,
+- [x] `/auth/logout`: Origin check, revocation, and both `signOut` settings,
       falling back to `client_id` when the session has no ID token
-- [ ] Tests for every row of the refresh flowchart in DESIGN-0001
-- [ ] A test with two servers and one issuer, with the token still valid and
+- [x] Tests for every row of the refresh flowchart in DESIGN-0001
+- [x] A test with two servers and one issuer, with the token still valid and
       with it expired
-- [ ] Move boop's sign-in and refresh tests
+- [x] Move boop's sign-in and refresh tests
 
 <!--docz:tasks:end-->
 
