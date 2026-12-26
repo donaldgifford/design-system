@@ -218,6 +218,10 @@ describe("a traced request", () => {
         fetch: () => Promise.reject(new TypeError("no route to secret-host")),
       });
       app.get("/pages/:name", (c) => c.text("secret-answer"));
+      app.get("/broken/:name", (c) => {
+        throw new RangeError(`failed for ${c.req.url}`);
+      });
+      app.onError((_, c) => c.text("failed", 500));
       await signIn(issuer, browser, "/secret-return?q=secret-query");
       await browser.request("/pages/secret-path?q=secret-query", {
         headers: { "x-secret": "secret-header" },
@@ -228,6 +232,7 @@ describe("a traced request", () => {
         headers: { origin: browser.origin },
         body: "secret-body",
       });
+      await browser.request("/broken/secret-path?q=secret-query");
       await browser.request("/secret-missing");
     } finally {
       await telemetry.shutdown();
@@ -235,14 +240,15 @@ describe("a traced request", () => {
     }
 
     const names = exporter.spans.map((span) => span.name);
-    expect(names.slice(0, 5)).toEqual([
+    expect(names.slice(0, 6)).toEqual([
       "GET /auth/login",
       "GET /auth/callback",
       "GET /pages/:name",
       "GET /api/*",
       "POST /api/*",
+      "GET /broken/:name",
     ]);
-    expect(names).toHaveLength(6);
+    expect(names).toHaveLength(7);
     const exported = exporter.spans.map(({ name, attributes, events, links, status }) => ({
       name,
       attributes,
@@ -253,6 +259,7 @@ describe("a traced request", () => {
     const text = JSON.stringify(exported);
     expect(text).toContain('"url.full":"https://app.example.com"');
     expect(text).toContain('"http.route":"/pages/:name"');
+    expect(text).toContain('"exception.type":"RangeError"');
     expect(text).not.toMatch(/secret|code=|state=/);
   });
 });
