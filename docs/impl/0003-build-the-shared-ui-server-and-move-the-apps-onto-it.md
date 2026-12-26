@@ -339,12 +339,17 @@ is tested against.
 The first published version, `0.1.0-next.0`, tried from the registry before any
 app takes it.
 
+> **Blocked since 2026-12-26** on merging #58 to #63. The tasks still open here,
+> and phases 7 to 10, need the published package. Tried ahead of that with the
+> packed tarball: the README's app on TypeScript 5.9 and 7, and an image on a
+> read-only filesystem.
+
 <!--docz:tasks:start-->
 #### Tasks
 
 - [x] `packages/ui-server/README.md`: installing, a whole `app.ts`, each
       option, and how to move an app over
-- [ ] Release any waiting design system changes first
+- [x] Release any waiting design system changes first
 - [x] In one pull request: remove `private`, run `changeset pre enter next`,
       and add a minor changeset for `ui-server`
 - [ ] Merge the version pull request, and check the tag and that the GitHub
@@ -551,9 +556,9 @@ In this repository. The apps' changes are listed in their phases.
 <!--docz:testing:start-->
 ## Testing Plan
 
-- [ ] Module tests over real HTTP against the mock issuer (phases 2 to 5)
-- [ ] The faults in DESIGN-0001, each first seen failing (phase 3)
-- [ ] Two servers sharing one issuer (phase 3)
+- [x] Module tests over real HTTP against the mock issuer (phases 2 to 5)
+- [x] The faults in DESIGN-0001, each first seen failing (phase 3)
+- [x] Two servers sharing one issuer (phase 3)
 - [ ] Cookies from boop's current code (phase 2) and from each app's last
       release (phases 7, 8 and 10)
 - [ ] The published package in a scratch app and image (phases 6 and 9)
