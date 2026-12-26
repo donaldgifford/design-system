@@ -147,8 +147,10 @@ without changing the design system.
       `hono` as a peer, `@hono/otel` and OpenTelemetry as optional peers
 - [x] Add its `tsconfig.json` with the root's strict settings, no JSX, and
       `bunfig.toml` with no preload
-- [ ] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
+- [x] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
       and the `just test` recipe, keeping its arguments working
+      Done as: `pathIgnorePatterns` in the root `bunfig.toml`, so `bun test`
+      skips `packages/` however it is called.
 - [ ] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
 - [ ] Add a test that neither package imports the other

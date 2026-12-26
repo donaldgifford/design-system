@@ -1,4 +1,5 @@
 # bun test: happy-dom as the DOM, Testing Library matchers, cleanup between
-# tests. See test/setup.ts.
+# tests. See test/setup.ts. packages/ has its own runs, without the DOM.
 [test]
 preload = ["./test/setup.ts"]
+pathIgnorePatterns = ["packages/**"]
