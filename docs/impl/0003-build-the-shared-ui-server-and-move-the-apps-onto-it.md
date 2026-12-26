@@ -345,7 +345,7 @@ app takes it.
 - [x] `packages/ui-server/README.md`: installing, a whole `app.ts`, each
       option, and how to move an app over
 - [ ] Release any waiting design system changes first
-- [ ] In one pull request: remove `private`, run `changeset pre enter next`,
+- [x] In one pull request: remove `private`, run `changeset pre enter next`,
       and add a minor changeset for `ui-server`
 - [ ] Merge the version pull request, and check the tag and that the GitHub
       Release is marked as a prerelease
