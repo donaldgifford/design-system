@@ -10,8 +10,13 @@ export class Once<T> {
     private readonly worthKeeping: (result: T) => boolean,
   ) {}
 
+  /** The result for key, if it is being worked on or was kept. */
+  get(key: string): Promise<T> | undefined {
+    return this.#results.get(key);
+  }
+
   run(key: string, work: () => Promise<T>): Promise<T> {
-    const found = this.#results.get(key);
+    const found = this.get(key);
     if (found) {
       return found;
     }

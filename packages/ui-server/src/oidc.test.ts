@@ -81,7 +81,7 @@ describe("/auth/login", () => {
     expect(res.headers.get("retry-after")).toBe("10");
     expect(warnings()).toHaveLength(1);
     expect(warnings()[0]).toMatchObject({
-      msg: "sign-in failed",
+      msg: "sign-in could not start",
       attrs: { issuer: "unavailable", status: 503 },
     });
     expect(await signInOf.ready()).toBe(false);
@@ -171,7 +171,7 @@ describe("/auth/callback", () => {
     expect((await browser.request(pathOf(back))).status).toBe(400);
     expect(browser.cookie(sessionName)).toBeUndefined();
     expect(warnings()[0]).toMatchObject({
-      msg: "sign-in callback failed",
+      msg: "sign-in callback rejected",
       attrs: { issuer: "refused", error: "invalid_grant" },
     });
   });
@@ -218,6 +218,17 @@ describe("/auth/callback", () => {
     expect((await signIn(issuer, browser)).callback.status).toBe(302);
     expect(issuer.authMethods.at(-1)).toBe("client_secret_basic");
   });
+});
+
+test("an access token with no stated lifetime works", async () => {
+  for (const apiAudience of [undefined, "app-api"]) {
+    const own = await ownIssuer({ accessTokenTtl: null, ...(apiAudience ? { apiAudience } : {}) });
+    const { browser, session } = signInApp(own);
+    await signIn(own, browser);
+    const left = ((await session())?.accessTokenExpiresAt ?? 0) - epochSeconds();
+    expect(left).toBeWithin(295, 301);
+    expect((await browser.request("/token")).status).toBe(200);
+  }
 });
 
 describe("extra and admit", () => {
@@ -348,6 +359,37 @@ describe("/auth/logout", () => {
     own.state = "down";
     const res = await browser.request("/auth/logout", post);
     expect(res.status).toBe(303);
+    expect(browser.cookie(sessionName)).toBeUndefined();
+  });
+
+  test("also revokes a token that a request still running has just renewed", async () => {
+    const own = await ownIssuer({ accessTokenTtl: 30 });
+    const { browser, session } = signInApp(own);
+    await signIn(own, browser);
+    const before = new Map(browser.jar);
+    const old = (await session())?.refreshToken ?? "missing";
+    await browser.request("/token");
+    const renewed = (await session())?.refreshToken ?? "missing";
+    expect(renewed).not.toBe(old);
+
+    // The renewed cookie has not reached the browser when it signs out.
+    browser.jar.clear();
+    for (const [name, value] of before) {
+      browser.jar.set(name, value);
+    }
+    await browser.request("/auth/logout", post);
+    expect(own.revoked.toSorted()).toEqual([old, renewed].sort());
+  });
+
+  test("doesn't wait long for an issuer that never answers", async () => {
+    const own = await ownIssuer();
+    const { browser } = signInApp(own);
+    await signIn(own, browser);
+    own.state = "silent";
+    const start = performance.now();
+    const res = await browser.request("/auth/logout", post);
+    expect(performance.now() - start).toBeLessThan(3000);
+    expect(locationOf(res).pathname).toBe("/logout");
     expect(browser.cookie(sessionName)).toBeUndefined();
   });
 

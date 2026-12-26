@@ -9,6 +9,7 @@ import {
   AlwaysOnSampler,
   BatchSpanProcessor,
   ParentBasedSampler,
+  type ReadableSpan,
   type Sampler,
   type SpanExporter,
   TraceIdRatioBasedSampler,
@@ -96,7 +97,7 @@ export function startTelemetry(vars: Vars, options: TelemetryOptions): Telemetry
       detectResources({ detectors: [envDetector] }),
     ),
     sampler: samplerFrom(vars, options.defaultSampler),
-    spanProcessors: [new BatchSpanProcessor({ exporter: logFirstFailure(exporter, log) })],
+    spanProcessors: [new BatchSpanProcessor({ exporter: guard(exporter, log) })],
   });
   context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
   // Trace context only. Nothing here sets baggage, so propagating it would only
@@ -124,8 +125,8 @@ export function startTelemetry(vars: Vars, options: TelemetryOptions): Telemetry
 
 /**
  * A span for each request, continuing the caller's trace. It records the
- * method, the route's pattern and the status: never the path or query, which
- * can name a repository, nor headers or bodies. Mount it first.
+ * method, the route's pattern, the status and an error's type: never the path or
+ * query, which can name a repository, nor headers or bodies. Mount it first.
  */
 export function tracing(): MiddlewareHandler {
   return httpInstrumentationMiddleware({
@@ -175,11 +176,26 @@ async function withTimeout(work: Promise<void>, ms: number): Promise<void> {
   }
 }
 
+/**
+ * Removes what errors say, which can hold a path or a query. The error's type
+ * stays, and the app's own log has the rest.
+ */
+function dropErrorMessages(spans: readonly ReadableSpan[]): void {
+  for (const { events, status } of spans) {
+    delete status.message;
+    for (const { attributes } of events) {
+      delete attributes?.["exception.message"];
+      delete attributes?.["exception.stacktrace"];
+    }
+  }
+}
+
 /** Logs the first failed export, so a wrong endpoint shows, and no later ones. */
-function logFirstFailure(exporter: SpanExporter, log: Logger): SpanExporter {
+function guard(exporter: SpanExporter, log: Logger): SpanExporter {
   let failed = false;
   return {
     export(spans, done) {
+      dropErrorMessages(spans);
       exporter.export(spans, (result) => {
         if (result.code !== ExportResultCode.SUCCESS && !failed) {
           failed = true;
