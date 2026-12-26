@@ -86,6 +86,10 @@ const refreshSkewSeconds = 60;
  * browser sent before it had the new cookie.
  */
 const shareMs = 30_000;
+/** How long signing out waits for the issuer, for each of its two steps. */
+const signOutWaitMs = 2000;
+/** Assumed when the issuer doesn't say how long an access token lasts. */
+const defaultLifetimeSeconds = 300;
 
 /**
  * Sign-in through an OIDC issuer: the authorization code flow with PKCE, with
@@ -119,7 +123,7 @@ export function createSignIn<X extends object = Record<never, never>>(
       sub: base.sub,
       name: base.name,
       accessToken,
-      accessTokenExpiresAt: epochSeconds() + (tokens.expiresIn() ?? 0),
+      accessTokenExpiresAt: epochSeconds() + lifetimeOf(tokens),
       expiresAt: base.expiresAt,
       ...(refreshToken ? { refreshToken } : {}),
       ...(idToken ? { idToken } : {}),
@@ -164,7 +168,7 @@ export function createSignIn<X extends object = Record<never, never>>(
       returnTo: safeReturnPath(c.req.query("return_to"), publicUrl),
     };
     const codeChallenge = await client.calculatePKCECodeChallenge(attempt.verifier);
-    const target = await issuer.attempt("sign-in", async (configuration) =>
+    const target = await issuer.attempt("sign-in could not start", async (configuration) =>
       client.buildAuthorizationUrl(configuration, {
         // The operator's parameters first, so the flow's own always win.
         ...oidc.authorizationParams,
@@ -187,7 +191,8 @@ export function createSignIn<X extends object = Record<never, never>>(
   const exchange = (attempt: LoginAttempt, callback: URL): Promise<Outcome<Session & X>> => {
     const key = JSON.stringify([attempt.state, callback.searchParams.get("code")]);
     return exchanges.run(key, () =>
-      issuer.attempt("sign-in callback", async (configuration) => {
+      // Apps have alerts that count this message.
+      issuer.attempt("sign-in callback rejected", async (configuration) => {
         const tokens = await client.authorizationCodeGrant(configuration, callback, {
           pkceCodeVerifier: attempt.verifier,
           expectedState: attempt.state,
@@ -248,19 +253,32 @@ export function createSignIn<X extends object = Record<never, never>>(
     }
     const session = await sessions.read(c);
     sessions.clear(c);
+    if (session?.refreshToken) {
+      // Past the limit it goes on by itself. The user isn't kept waiting.
+      await within(signOutWaitMs, revoke(session.refreshToken));
+    }
+    const target = await within(signOutWaitMs, signOutPage(session));
+    return c.redirect(target?.kind === "ok" ? target.value : "/", 303);
+  };
 
-    const refreshToken = session?.refreshToken;
-    if (refreshToken) {
-      await issuer.attempt("revoking the refresh token", async (configuration) => {
+  const revoke = async (refreshToken: string): Promise<void> => {
+    // A request that is still running may have renewed it. Its answer will put
+    // the new session back in the browser, so the new token has to go as well.
+    const renewed = await refreshes.get(refreshToken);
+    const successor = renewed?.kind === "ok" ? renewed.value.refreshToken : undefined;
+    const tokens = new Set([refreshToken, successor ?? refreshToken]);
+    const revokeOne = (token: string) =>
+      issuer.attempt("sign-out: revocation failed", async (configuration) => {
         if (configuration.serverMetadata().revocation_endpoint) {
-          await client.tokenRevocation(configuration, refreshToken, {
-            token_type_hint: "refresh_token",
-          });
+          await client.tokenRevocation(configuration, token, { token_type_hint: "refresh_token" });
         }
       });
-    }
+    await Promise.all([...tokens].map(revokeOne));
+  };
+
+  const signOutPage = (session: Session | undefined): Promise<Outcome<string>> => {
     const idToken = signOut === "id_token_hint" ? session?.idToken : undefined;
-    const target = await issuer.attempt("sign-out", async (configuration) =>
+    return issuer.attempt("sign-out: the issuer was not reached", async (configuration) =>
       configuration.serverMetadata().end_session_endpoint
         ? client.buildEndSessionUrl(configuration, {
             client_id: oidc.clientId,
@@ -269,12 +287,11 @@ export function createSignIn<X extends object = Record<never, never>>(
           }).href
         : "/",
     );
-    return c.redirect(target.kind === "ok" ? target.value : "/", 303);
   };
 
   const refresh = (session: Session, refreshToken: string): Promise<Outcome<Session & X>> =>
     refreshes.run(refreshToken, () =>
-      issuer.attempt("token refresh", async (configuration) => {
+      issuer.attempt("token refresh failed", async (configuration) => {
         const tokens = await client.refreshTokenGrant(configuration, refreshToken);
         const { sub, name, idToken } = session;
         const lastClaims = idToken ? decodeJwt(idToken) : { name };
@@ -314,7 +331,7 @@ export function createSignIn<X extends object = Record<never, never>>(
     },
 
     async ready() {
-      return (await issuer.attempt("issuer discovery", async () => true)).kind === "ok";
+      return (await issuer.attempt("issuer discovery failed", async () => true)).kind === "ok";
     },
   };
 }
@@ -323,6 +340,31 @@ function tryAgainLater(c: Context): Response {
   return c.text("Sign-in isn't available right now. Try again in a moment.", 503, {
     "retry-after": "10",
   });
+}
+
+/** What work resolves to, or undefined when that takes longer than ms. */
+async function within<T>(ms: number, work: Promise<T>): Promise<T | undefined> {
+  const timeout = Promise.withResolvers<undefined>();
+  const timer = setTimeout(() => timeout.resolve(undefined), ms);
+  try {
+    return await Promise.race([work, timeout.promise]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** How many seconds an access token has left. expires_in is only recommended. */
+function lifetimeOf(tokens: Tokens): number {
+  const expiresIn = tokens.expiresIn();
+  if (expiresIn !== undefined) {
+    return expiresIn;
+  }
+  try {
+    const { exp } = decodeJwt(tokens.access_token);
+    return exp === undefined ? defaultLifetimeSeconds : exp - epochSeconds();
+  } catch {
+    return defaultLifetimeSeconds;
+  }
 }
 
 function displayName(claims: Claims): string {

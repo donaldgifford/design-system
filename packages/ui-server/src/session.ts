@@ -21,6 +21,11 @@ export interface Session {
 /** Under the browser's 4 KB limit per cookie, with room for name and attributes. */
 export const maxChunkBytes = 3800;
 const maxChunks = 10;
+/**
+ * Bun answers 431 to a request with more than 16 KB of headers. A larger cookie
+ * would lock the browser out of the whole app until it expired.
+ */
+export const maxSealedBytes = 14_000;
 
 const alg = "dir";
 const enc = "A256GCM";
@@ -80,12 +85,12 @@ export class SealedCookie<T extends object> {
 
   async write(c: Context, value: T, expiresAt: number): Promise<void> {
     const token = await this.seal(value, expiresAt);
-    const parts = Math.ceil(token.length / maxChunkBytes);
-    if (parts > maxChunks) {
+    if (token.length > maxSealedBytes) {
       throw new Error(
-        `${this.#name}: the sealed value needs ${parts} cookies, over the limit of ${maxChunks}`,
+        `${this.#name}: the sealed value is ${token.length} bytes, over the limit of ${maxSealedBytes}`,
       );
     }
+    const parts = Math.ceil(token.length / maxChunkBytes);
     const maxAge = Math.max(0, expiresAt - epochSeconds());
     const had = this.#chunkCount(c);
     if (parts === 1) {
