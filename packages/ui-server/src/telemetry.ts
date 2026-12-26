@@ -39,6 +39,8 @@ export interface TelemetryOptions {
    * it, every request is traced, as OpenTelemetry's own default is.
    */
   defaultSampler?: { name: SamplerName; ratio?: number };
+  /** How long shutdown may take to send what is buffered. 5 seconds by default. */
+  shutdownMs?: number;
   /** Stands in for the OTLP exporter in tests. */
   exporter?: SpanExporter;
 }
@@ -49,6 +51,12 @@ export interface Telemetry {
   /** Sends what is buffered and stops. It never rejects. Call it on SIGTERM. */
   shutdown(): Promise<void>;
 }
+
+/**
+ * How long stopping may take. The exporter retries for longer than that, and
+ * the app's grace period may be over by then.
+ */
+const defaultShutdownMs = 5000;
 
 /** The only protocol the package has an exporter for. */
 const httpProtobuf = "http/protobuf";
@@ -101,7 +109,7 @@ export function startTelemetry(vars: Vars, options: TelemetryOptions): Telemetry
     enabled: true,
     async shutdown() {
       try {
-        await provider.shutdown();
+        await withTimeout(provider.shutdown(), options.shutdownMs ?? defaultShutdownMs);
       } catch (err) {
         // The app is stopping. Traces that can't be sent mustn't fail that.
         log("warn", "the last traces weren't sent", { error: String(err) });
@@ -156,6 +164,16 @@ export function samplerFrom(
 }
 
 const isRootSampler = (name: string): name is RootSampler => Object.hasOwn(rootSamplers, name);
+
+async function withTimeout(work: Promise<void>, ms: number): Promise<void> {
+  const timeout = Promise.withResolvers<never>();
+  const timer = setTimeout(() => timeout.reject(new Error(`timed out after ${ms} ms`)), ms);
+  try {
+    await Promise.race([work, timeout.promise]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** Logs the first failed export, so a wrong endpoint shows, and no later ones. */
 function logFirstFailure(exporter: SpanExporter, log: Logger): SpanExporter {

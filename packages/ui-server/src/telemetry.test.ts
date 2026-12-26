@@ -162,6 +162,16 @@ test("only the first failed export is logged", async () => {
   expect(errors).toEqual(["Error: refused"]);
 });
 
+test("a collector that never answers doesn't hold up shutdown", async () => {
+  const silent: SpanExporter = { export: () => {}, shutdown: () => Promise.resolve() };
+  const lines: unknown[] = [];
+  const log: Logger = (level, msg, attrs) => level === "warn" && lines.push([msg, attrs?.error]);
+  const telemetry = start(endpoint, { exporter: silent, log, shutdownMs: 20 });
+  await tracedApp().app.request("/api/x");
+  await telemetry.shutdown();
+  expect(lines).toEqual([["the last traces weren't sent", "Error: timed out after 20 ms"]]);
+});
+
 describe("a traced request", () => {
   test("starts a trace that the API's request carries", async () => {
     const exporter = recorder();
