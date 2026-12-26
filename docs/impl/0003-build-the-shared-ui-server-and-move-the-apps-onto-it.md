@@ -186,7 +186,7 @@ is tested against.
 
 - [x] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
       `log.ts` in `biome.json`, which the root rules refuse
-- [ ] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
+- [x] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
       `readSession`, `readOidc`. A variable that is missing is reported once,
       not again as malformed
 - [ ] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
