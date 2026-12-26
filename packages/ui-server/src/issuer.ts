@@ -81,5 +81,11 @@ function reason(err: unknown): Record<string, unknown> {
   if (err instanceof client.ResponseBodyError || err instanceof client.AuthorizationResponseError) {
     return { error: err.error, description: err.error_description };
   }
-  return { error: String(err) };
+  // openid-client wraps what went wrong, such as a failed DNS lookup.
+  const cause = err instanceof client.ClientError ? err.cause : undefined;
+  return {
+    error: String(err),
+    ...(cause instanceof Error ? { cause: String(cause) } : {}),
+    ...(cause instanceof Response ? { status: cause.status } : {}),
+  };
 }
