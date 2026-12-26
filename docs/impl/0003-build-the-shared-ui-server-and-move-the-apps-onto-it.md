@@ -151,7 +151,7 @@ without changing the design system.
       and the `just test` recipe, keeping its arguments working
       Done as: `pathIgnorePatterns` in the root `bunfig.toml`, so `bun test`
       skips `packages/` however it is called.
-- [ ] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
+- [x] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
 - [ ] Add a test that neither package imports the other
 - [ ] Add the new `package.json` to the labeler, and check that Renovate picks
