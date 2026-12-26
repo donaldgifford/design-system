@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { loadConfig, readSession } from "./config";
 import { boopSession } from "./fixtures/boop-session";
 import { validEnv } from "./fixtures/env";
-import { epochSeconds, maxChunkBytes, SealedCookie, type Session } from "./session";
+import { epochSeconds, maxChunkBytes, maxSealedBytes, SealedCookie, type Session } from "./session";
 import { Browser } from "./testing/browser";
 
 const name = "app_session";
@@ -77,6 +77,33 @@ describe("in the browser", () => {
     value = session();
     await browser.request("/write");
     expect([...browser.jar.keys()]).toEqual(["__Host-app_session"]);
+  });
+
+  test("a session too large to send back is an error, not a cookie", async () => {
+    const cookie = cookieWith(keyA);
+    const app = new Hono();
+    app.get("/write", async (c) => {
+      await cookie.write(c, session({ idToken: "x".repeat(11_000) }), soon());
+      return c.text("written");
+    });
+    let error = "";
+    app.onError((err, c) => {
+      error = err.message;
+      return c.text("failed", 500);
+    });
+    const res = await app.request("/write");
+    expect(res.headers.getSetCookie()).toEqual([]);
+    expect(error).toContain(`over the limit of ${maxSealedBytes}`);
+  });
+
+  test("the largest cookie allowed still reaches a Bun server", async () => {
+    const server = Bun.serve({ port: 0, fetch: () => new Response("ok") });
+    try {
+      const cookie = "x".repeat(maxSealedBytes + 200);
+      expect((await fetch(server.url, { headers: { cookie } })).status).toBe(200);
+    } finally {
+      await server.stop(true);
+    }
   });
 
   test("clear removes every part", async () => {

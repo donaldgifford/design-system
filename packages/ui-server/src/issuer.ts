@@ -3,8 +3,11 @@ import * as client from "openid-client";
 import { isLoopback, type OidcConfig } from "./config";
 import type { Logger } from "./log";
 
-/** Long enough for a slow issuer, short enough that a page's calls don't hang. */
-const timeoutSeconds = 10;
+/**
+ * For each call. Bun drops a request that has had no answer for 10 seconds, and
+ * one request can need two calls: discovery, then its own.
+ */
+const timeoutSeconds = 4;
 
 /**
  * How a call to the issuer ended. "refused" is the issuer's answer, and asking
@@ -24,16 +27,16 @@ export class Issuer {
     private readonly log: Logger,
   ) {}
 
-  /** Runs call against the issuer. A failure is logged as what, and never thrown. */
+  /** Runs call against the issuer. A failure is logged as message, and never thrown. */
   async attempt<T>(
-    what: string,
+    message: string,
     call: (issuer: client.Configuration) => Promise<T>,
   ): Promise<Outcome<T>> {
     try {
       return { kind: "ok", value: await call(await this.#discovered()) };
     } catch (err) {
       const kind = isUnavailable(err) ? "unavailable" : "refused";
-      this.log("warn", `${what} failed`, { issuer: kind, ...reason(err) });
+      this.log("warn", message, { issuer: kind, ...reason(err) });
       return { kind };
     }
   }
@@ -61,16 +64,23 @@ export class Issuer {
   }
 }
 
+/** OAuth errors that say to try again (RFC 6749, section 4.1.2.1; RFC 8628). */
+const passingErrors = new Set(["temporarily_unavailable", "server_error", "slow_down"]);
+
 /**
- * Whether err means the issuer couldn't be reached or didn't answer in OAuth's
- * terms, such as a gateway's 502 page.
+ * Whether err means the issuer couldn't be reached, didn't answer in OAuth's
+ * terms, such as a gateway's 502 page, or said to try again later.
  */
 function isUnavailable(err: unknown): boolean {
   if (err instanceof client.ResponseBodyError) {
-    return err.status >= 500;
+    return err.status >= 500 || err.status === 429 || passingErrors.has(err.error);
   }
   if (err instanceof client.ClientError) {
-    return err.code === undefined || err.code === "OAUTH_TIMEOUT" || err.cause instanceof Response;
+    return (
+      err.code === undefined ||
+      ["OAUTH_TIMEOUT", "OAUTH_PARSE_ERROR"].includes(err.code) ||
+      err.cause instanceof Response
+    );
   }
   // What fetch throws when the connection fails.
   return err instanceof TypeError;

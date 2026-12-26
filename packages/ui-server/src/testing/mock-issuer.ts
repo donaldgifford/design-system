@@ -5,9 +5,10 @@ export type ClientAuthMethod = "client_secret_post" | "client_secret_basic";
 
 /**
  * How the issuer behaves: "up"; "refusing" answers every token request with
- * invalid_grant; "down" answers everything with a 503.
+ * invalid_grant; "busy" answers them with 429 slow_down; "down" answers
+ * everything with a 503; "silent" never answers.
  */
-export type IssuerState = "up" | "refusing" | "down";
+export type IssuerState = "up" | "refusing" | "busy" | "down" | "silent";
 
 export interface MockUser {
   sub: string;
@@ -26,8 +27,8 @@ export interface MockIssuerOptions {
   publicURL?: string;
   clientId?: string;
   clientSecret?: string;
-  /** In seconds. */
-  accessTokenTtl?: number;
+  /** In seconds. null leaves expires_in out of the answer. */
+  accessTokenTtl?: number | null;
   /** Whether a refresh token works once (the default) or stays valid. */
   rotateRefreshTokens?: boolean;
   /** Makes access tokens JWTs for this audience. They are opaque otherwise. */
@@ -121,7 +122,7 @@ export async function startMockIssuer(options: MockIssuerOptions = {}): Promise<
     return Response.json({
       access_token: await accessToken(user, audience),
       token_type: "Bearer",
-      expires_in: accessTokenTtl,
+      ...(accessTokenTtl === null ? {} : { expires_in: accessTokenTtl }),
       refresh_token: refreshToken,
       id_token: await sign(idClaims, user, clientId),
     });
@@ -166,6 +167,9 @@ export async function startMockIssuer(options: MockIssuerOptions = {}): Promise<
     }
     if (state === "refusing") {
       return oauthError("invalid_grant");
+    }
+    if (state === "busy") {
+      return oauthError("slow_down", 429);
     }
     switch (form.get("grant_type")) {
       case "authorization_code": {
@@ -226,6 +230,9 @@ export async function startMockIssuer(options: MockIssuerOptions = {}): Promise<
     ...(options.hostname ? { hostname: options.hostname } : {}),
     ...(options.tls ? { tls: options.tls } : {}),
     async fetch(req) {
+      if (state === "silent") {
+        return new Promise<Response>(() => {});
+      }
       if (state === "down") {
         return new Response("down", { status: 503 });
       }

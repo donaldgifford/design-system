@@ -111,14 +111,17 @@ test("expired and refused is none, asked once, and the cookie stays", async () =
   });
 });
 
-test("expired and the issuer down is unavailable, and works once it is back", async () => {
-  const { browser, editSession } = await signedIn(30);
-  await editSession(expired);
-  issuer.state = "down";
-  expect((await browser.request("/token")).status).toBe(503);
-  issuer.state = "up";
-  expect((await browser.request("/token")).status).toBe(200);
-});
+test.each(["down", "busy"] as const)(
+  "expired and the issuer %s is unavailable, and works once it is back",
+  async (state) => {
+    const { browser, editSession } = await signedIn(30);
+    await editSession(expired);
+    issuer.state = state;
+    expect((await browser.request("/token")).status).toBe(503);
+    issuer.state = "up";
+    expect((await browser.request("/token")).status).toBe(200);
+  },
+);
 
 test("the same when the issuer can't be connected to", async () => {
   const { browser, editSession } = await signedIn(30);
