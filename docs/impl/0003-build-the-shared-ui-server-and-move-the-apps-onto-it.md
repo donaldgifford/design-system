@@ -280,7 +280,7 @@ is tested against.
 - [x] `callerBearer`, `maxBodyBytes`, `propagate`, and cancelling the API call
       when the browser goes away
 - [x] No token on public reads
-- [ ] `checkWrites` in `./testing`: every write in the OpenAPI document is
+- [x] `checkWrites` in `./testing`: every write in the OpenAPI document is
       allowed or refused by name, and every listed one exists
 - [x] Move boop's proxy tests, and add one for each refusal that checks nothing
       reached the API

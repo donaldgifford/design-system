@@ -1,4 +1,5 @@
 export { Browser } from "./browser";
+export { checkWrites, type OpenApiDocument, type WriteLists } from "./check-writes";
 export {
   type ClientAuthMethod,
   type IssuerState,
