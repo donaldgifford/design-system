@@ -140,7 +140,7 @@ export function Changelog({ items, className }: ChangelogProps) {
           {index < items.length - 1 ? (
             <span
               aria-hidden="true"
-              className="absolute top-5 bottom-0 left-[calc(4.5rem+7px)] w-px bg-border"
+              className="absolute top-5 bottom-0 left-[calc(4.5rem+20px)] w-px bg-border"
             />
           ) : null}
           <span className="w-18 shrink-0 pt-1 text-right text-muted-foreground text-xs">
