@@ -1,7 +1,7 @@
 ---
 id: IMPL-0003
 title: "Build the shared UI server and move the apps onto it"
-status: Draft
+status: In Progress
 author: Donald Gifford
 created: 2026-12-26
 ---
@@ -138,23 +138,25 @@ without changing the design system.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
+- [x] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
       `"."` is needed, or `changeset version` fails
-- [ ] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
+- [x] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
       `publishConfig`, `repository` with its directory, `files`, `exports`, and
       `test` and `typecheck` scripts
-- [ ] Add its dependencies: `jose` and `openid-client` at exact versions,
+- [x] Add its dependencies: `jose` and `openid-client` at exact versions,
       `hono` as a peer, `@hono/otel` and OpenTelemetry as optional peers
-- [ ] Add its `tsconfig.json` with the root's strict settings, no JSX, and
+- [x] Add its `tsconfig.json` with the root's strict settings, no JSX, and
       `bunfig.toml` with no preload
-- [ ] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
+- [x] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
       and the `just test` recipe, keeping its arguments working
-- [ ] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
+      Done as: `pathIgnorePatterns` in the root `bunfig.toml`, so `bun test`
+      skips `packages/` however it is called.
+- [x] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
-- [ ] Add a test that neither package imports the other
-- [ ] Add the new `package.json` to the labeler, and check that Renovate picks
+- [x] Add a test that neither package imports the other
+- [x] Add the new `package.json` to the labeler, and check that Renovate picks
       it up
-- [ ] README: the second package, the `<package>@<version>` tags that replace
+- [x] README: the second package, the `<package>@<version>` tags that replace
       `v0.7.0`, and which package a changeset names
 
 <!--docz:tasks:end-->
@@ -182,22 +184,22 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
+- [x] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
       `log.ts` in `biome.json`, which the root rules refuse
-- [ ] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
+- [x] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
       `readSession`, `readOidc`. A variable that is missing is reported once,
       not again as malformed
-- [ ] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
+- [x] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
       another name, accept none
-- [ ] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
+- [x] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
       prefixes; `securityHeaders` with `imgSrc`, `styleSrc` and
       `base-uri 'self'`
-- [ ] `./health`: named checks and `upstreamCheck`
-- [ ] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
+- [x] `./health`: named checks and `upstreamCheck`
+- [x] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
       options, refresh token rotation on or off, and a way to make the issuer
       refuse or stop answering
-- [ ] Move boop's tests for these modules, with its names as test values
-- [ ] Add a cookie sealed by boop's current code as a fixture, and test that it
+- [x] Move boop's tests for these modules, with its names as test values
+- [x] Add a cookie sealed by boop's current code as a fixture, and test that it
       opens
 
 <!--docz:tasks:end-->
@@ -225,24 +227,24 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Failing tests for the four faults: parallel calls near expiry, a short
+- [x] Failing tests for the four faults: parallel calls near expiry, a short
       issuer outage, two tabs signing in, and sign-in while the issuer is down
-- [ ] Issuer discovery that retries after a failure, and `ready()`
-- [ ] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
+- [x] Issuer discovery that retries after a failure, and `ready()`
+- [x] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
       `Retry-After` when the issuer is down
-- [ ] `/auth/callback`: exchange the code once, accept the old login cookie
+- [x] `/auth/callback`: exchange the code once, accept the old login cookie
       name, and log the issuer's error code
-- [ ] `extra` at sign-in and each refresh, `admit` at sign-in only,
+- [x] `extra` at sign-in and each refresh, `admit` at sign-in only,
       `noAccessPage` and `groupsOf`
-- [ ] `token(c)`: one shared refresh per refresh token, kept for 30 seconds,
+- [x] `token(c)`: one shared refresh per refresh token, kept for 30 seconds,
       refusals too. Use a token that still works, and never delete the session
       cookie
-- [ ] `/auth/logout`: Origin check, revocation, and both `signOut` settings,
+- [x] `/auth/logout`: Origin check, revocation, and both `signOut` settings,
       falling back to `client_id` when the session has no ID token
-- [ ] Tests for every row of the refresh flowchart in DESIGN-0001
-- [ ] A test with two servers and one issuer, with the token still valid and
+- [x] Tests for every row of the refresh flowchart in DESIGN-0001
+- [x] A test with two servers and one issuer, with the token still valid and
       with it expired
-- [ ] Move boop's sign-in and refresh tests
+- [x] Move boop's sign-in and refresh tests
 
 <!--docz:tasks:end-->
 
