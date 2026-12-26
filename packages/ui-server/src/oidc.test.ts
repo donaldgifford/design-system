@@ -80,6 +80,10 @@ describe("/auth/login", () => {
     expect(res.status).toBe(503);
     expect(res.headers.get("retry-after")).toBe("10");
     expect(warnings()).toHaveLength(1);
+    expect(warnings()[0]).toMatchObject({
+      msg: "sign-in failed",
+      attrs: { issuer: "unavailable", status: 503 },
+    });
     expect(await signInOf.ready()).toBe(false);
 
     own.state = "up";
