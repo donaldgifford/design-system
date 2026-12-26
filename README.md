@@ -170,6 +170,8 @@ src/
   hooks/            # use-mobile, use-media-query
 test/               # a test per primitive, block, shell part, and lib module
 docs/               # design decisions, managed with docz
+packages/
+  ui-server/        # @donaldgifford/ui-server, the server in front of an app; its own version and tests
 ```
 
 ## Layers
@@ -350,6 +352,11 @@ strings differ throughout; the table lists what differs beyond them. The
   package. Merging to `main` opens a "version packages" pull request;
   merging that one publishes to GitHub Packages and creates a GitHub
   Release.
+- **Two packages.** This repository also holds `@donaldgifford/ui-server`,
+  in `packages/ui-server`. The two are versioned separately and neither
+  imports the other. A changeset names the package it is for. Releases are
+  tagged `<package>@<version>`, such as
+  `@donaldgifford/design-system@0.8.0`; up to 0.7.0 the tags were `v0.7.0`.
 - **Upstream shadcn** is a source of ideas, not a tracked dependency:
   now and then, run `shadcn add <name> --overwrite` on a scratch
   checkout, diff it against the package, reapply the edits in the table
