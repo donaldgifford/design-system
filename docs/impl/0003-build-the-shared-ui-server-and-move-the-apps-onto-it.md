@@ -1,7 +1,7 @@
 ---
 id: IMPL-0003
 title: "Build the shared UI server and move the apps onto it"
-status: Draft
+status: In Progress
 author: Donald Gifford
 created: 2026-12-26
 ---
