@@ -1,7 +1,7 @@
 ---
 id: IMPL-0003
 title: "Build the shared UI server and move the apps onto it"
-status: Draft
+status: In Progress
 author: Donald Gifford
 created: 2026-12-26
 ---
@@ -138,23 +138,25 @@ without changing the design system.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
+- [x] Add `"workspaces": [".", "packages/*"]` to the root `package.json`. The
       `"."` is needed, or `changeset version` fails
-- [ ] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
+- [x] Create `packages/ui-server/package.json`: version 0.0.0, `private`,
       `publishConfig`, `repository` with its directory, `files`, `exports`, and
       `test` and `typecheck` scripts
-- [ ] Add its dependencies: `jose` and `openid-client` at exact versions,
+- [x] Add its dependencies: `jose` and `openid-client` at exact versions,
       `hono` as a peer, `@hono/otel` and OpenTelemetry as optional peers
-- [ ] Add its `tsconfig.json` with the root's strict settings, no JSX, and
+- [x] Add its `tsconfig.json` with the root's strict settings, no JSX, and
       `bunfig.toml` with no preload
-- [ ] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
+- [x] Limit the root test run to `src`, `test` and `scripts`, in `package.json`
       and the `just test` recipe, keeping its arguments working
-- [ ] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
+      Done as: `pathIgnorePatterns` in the root `bunfig.toml`, so `bun test`
+      skips `packages/` however it is called.
+- [x] Add `ui-server-test` and `ui-server-typecheck` recipes, and run them from
       `just check` and the CI test job
-- [ ] Add a test that neither package imports the other
-- [ ] Add the new `package.json` to the labeler, and check that Renovate picks
+- [x] Add a test that neither package imports the other
+- [x] Add the new `package.json` to the labeler, and check that Renovate picks
       it up
-- [ ] README: the second package, the `<package>@<version>` tags that replace
+- [x] README: the second package, the `<package>@<version>` tags that replace
       `v0.7.0`, and which package a changeset names
 
 <!--docz:tasks:end-->
@@ -182,22 +184,22 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
+- [x] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
       `log.ts` in `biome.json`, which the root rules refuse
-- [ ] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
+- [x] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
       `readSession`, `readOidc`. A variable that is missing is reported once,
       not again as malformed
-- [ ] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
+- [x] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
       another name, accept none
-- [ ] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
+- [x] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
       prefixes; `securityHeaders` with `imgSrc`, `styleSrc` and
       `base-uri 'self'`
-- [ ] `./health`: named checks and `upstreamCheck`
-- [ ] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
+- [x] `./health`: named checks and `upstreamCheck`
+- [x] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
       options, refresh token rotation on or off, and a way to make the issuer
       refuse or stop answering
-- [ ] Move boop's tests for these modules, with its names as test values
-- [ ] Add a cookie sealed by boop's current code as a fixture, and test that it
+- [x] Move boop's tests for these modules, with its names as test values
+- [x] Add a cookie sealed by boop's current code as a fixture, and test that it
       opens
 
 <!--docz:tasks:end-->
@@ -225,24 +227,24 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Failing tests for the four faults: parallel calls near expiry, a short
+- [x] Failing tests for the four faults: parallel calls near expiry, a short
       issuer outage, two tabs signing in, and sign-in while the issuer is down
-- [ ] Issuer discovery that retries after a failure, and `ready()`
-- [ ] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
+- [x] Issuer discovery that retries after a failure, and `ready()`
+- [x] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
       `Retry-After` when the issuer is down
-- [ ] `/auth/callback`: exchange the code once, accept the old login cookie
+- [x] `/auth/callback`: exchange the code once, accept the old login cookie
       name, and log the issuer's error code
-- [ ] `extra` at sign-in and each refresh, `admit` at sign-in only,
+- [x] `extra` at sign-in and each refresh, `admit` at sign-in only,
       `noAccessPage` and `groupsOf`
-- [ ] `token(c)`: one shared refresh per refresh token, kept for 30 seconds,
+- [x] `token(c)`: one shared refresh per refresh token, kept for 30 seconds,
       refusals too. Use a token that still works, and never delete the session
       cookie
-- [ ] `/auth/logout`: Origin check, revocation, and both `signOut` settings,
+- [x] `/auth/logout`: Origin check, revocation, and both `signOut` settings,
       falling back to `client_id` when the session has no ID token
-- [ ] Tests for every row of the refresh flowchart in DESIGN-0001
-- [ ] A test with two servers and one issuer, with the token still valid and
+- [x] Tests for every row of the refresh flowchart in DESIGN-0001
+- [x] A test with two servers and one issuer, with the token still valid and
       with it expired
-- [ ] Move boop's sign-in and refresh tests
+- [x] Move boop's sign-in and refresh tests
 
 <!--docz:tasks:end-->
 
@@ -269,18 +271,18 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `mountProxy` in the order of the flowchart in DESIGN-0001, with `writes`
+- [x] `mountProxy` in the order of the flowchart in DESIGN-0001, with `writes`
       required
-- [ ] Path templates that refuse encoded slashes, backslashes and dot segments
-- [ ] Refusals as RFC 9457 problems with the request id
-- [ ] Header filtering both ways, with the caller's trace headers dropped even
+- [x] Path templates that refuse encoded slashes, backslashes and dot segments
+- [x] Refusals as RFC 9457 problems with the request id
+- [x] Header filtering both ways, with the caller's trace headers dropped even
       when the app isn't traced
-- [ ] `callerBearer`, `maxBodyBytes`, `propagate`, and cancelling the API call
+- [x] `callerBearer`, `maxBodyBytes`, `propagate`, and cancelling the API call
       when the browser goes away
-- [ ] No token on public reads
-- [ ] `checkWrites` in `./testing`: every write in the OpenAPI document is
+- [x] No token on public reads
+- [x] `checkWrites` in `./testing`: every write in the OpenAPI document is
       allowed or refused by name, and every listed one exists
-- [ ] Move boop's proxy tests, and add one for each refusal that checks nothing
+- [x] Move boop's proxy tests, and add one for each refusal that checks nothing
       reached the API
 
 <!--docz:tasks:end-->
@@ -307,14 +309,14 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `startTelemetry` with `serviceName` required and `defaultSampler`
-- [ ] `OTEL_TRACES_EXPORTER=none`, and a log line for the first failed export
-- [ ] `tracing()` that records the route pattern and no path, query, header or
+- [x] `startTelemetry` with `serviceName` required and `defaultSampler`
+- [x] `OTEL_TRACES_EXPORTER=none`, and a log line for the first failed export
+- [x] `tracing()` that records the route pattern and no path, query, header or
       body
-- [ ] `injectTraceContext` for the proxy's `propagate`
-- [ ] Move boop's telemetry tests, and add one that searches every exported
+- [x] `injectTraceContext` for the proxy's `propagate`
+- [x] Move boop's telemetry tests, and add one that searches every exported
       span for a path and a query
-- [ ] A test that `./proxy` and `./oidc` load with OpenTelemetry not installed
+- [x] A test that `./proxy` and `./oidc` load with OpenTelemetry not installed
 
 <!--docz:tasks:end-->
 
@@ -337,13 +339,20 @@ is tested against.
 The first published version, `0.1.0-next.0`, tried from the registry before any
 app takes it.
 
+> **Blocked since 2026-12-26** on merging #58 to #63. The tasks still open here,
+> and phases 7 to 10, need the published package. Tried ahead of that with the
+> packed tarball: the README's app on TypeScript 5.9 and 7, an image on a
+> read-only filesystem, and boop's and spt's own tests on scratch copies of
+> their servers. They failed only where DESIGN-0001 changes behaviour, or where they need their API
+> contract.
+
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `packages/ui-server/README.md`: installing, a whole `app.ts`, each
+- [x] `packages/ui-server/README.md`: installing, a whole `app.ts`, each
       option, and how to move an app over
-- [ ] Release any waiting design system changes first
-- [ ] In one pull request: remove `private`, run `changeset pre enter next`,
+- [x] Release any waiting design system changes first
+- [x] In one pull request: remove `private`, run `changeset pre enter next`,
       and add a minor changeset for `ui-server`
 - [ ] Merge the version pull request, and check the tag and that the GitHub
       Release is marked as a prerelease
@@ -386,6 +395,8 @@ list with bodies, a group check, a no-access page and an extra image source.
 - [ ] Turn on telemetry and add the `OTEL_*` variables to its deployment
 - [ ] Delete the copied modules and their tests. Keep the app's own: write list
       against its contract, session route, and one sign-in run
+- [ ] In the tests that stay, set the mock issuer's `apiAudience`, since its access
+      tokens are JWTs only with one, and pass groups as `user: { groups }`
 - [ ] Add a test that opens a cookie sealed by spt's current release
 - [ ] Update the image: the runtime install gets the build secret
 - [ ] Deploy, and check the list below
@@ -438,6 +449,8 @@ own image there.
       issuer as a process. Import `startMockIssuer` from the package
 - [ ] Update the test issuer's image. It copies `mock-issuer.ts` and clears
       `.npmrc` today, so it needs the package and the build secret, in CI too
+- [ ] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
+      issuer's own `groups` option is gone, and TypeScript doesn't flag it there
 - [ ] Update the UI's own image the same way
 - [ ] Run the Playwright suite, then deploy and make phase 7's checks that apply
 
@@ -549,9 +562,9 @@ In this repository. The apps' changes are listed in their phases.
 <!--docz:testing:start-->
 ## Testing Plan
 
-- [ ] Module tests over real HTTP against the mock issuer (phases 2 to 5)
-- [ ] The faults in DESIGN-0001, each first seen failing (phase 3)
-- [ ] Two servers sharing one issuer (phase 3)
+- [x] Module tests over real HTTP against the mock issuer (phases 2 to 5)
+- [x] The faults in DESIGN-0001, each first seen failing (phase 3)
+- [x] Two servers sharing one issuer (phase 3)
 - [ ] Cookies from boop's current code (phase 2) and from each app's last
       release (phases 7, 8 and 10)
 - [ ] The published package in a scratch app and image (phases 6 and 9)
