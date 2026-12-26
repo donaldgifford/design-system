@@ -187,12 +187,15 @@ async function readBody(
   }
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for await (const chunk of req.body) {
-    size += chunk.byteLength;
+  // Not for await: TypeScript 5.9's DOM types don't make a stream iterable.
+  const reader = req.body.getReader();
+  for (let next = await reader.read(); !next.done; next = await reader.read()) {
+    size += next.value.byteLength;
     if (size > max) {
+      await reader.cancel();
       return "too large";
     }
-    chunks.push(chunk);
+    chunks.push(next.value);
   }
   const body = new Uint8Array(size);
   let offset = 0;
