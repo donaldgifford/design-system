@@ -229,7 +229,7 @@ is tested against.
 
 - [ ] Failing tests for the four faults: parallel calls near expiry, a short
       issuer outage, two tabs signing in, and sign-in while the issuer is down
-- [ ] Issuer discovery that retries after a failure, and `ready()`
+- [x] Issuer discovery that retries after a failure, and `ready()`
 - [ ] `/auth/login`: one login cookie per attempt, at most five, and a 503 with
       `Retry-After` when the issuer is down
 - [ ] `/auth/callback`: exchange the code once, accept the old login cookie
