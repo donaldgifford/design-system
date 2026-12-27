@@ -340,8 +340,7 @@ The first published version, `0.1.0-next.0`, tried from the registry before any
 app takes it.
 
 > **Released 2026-12-27.** `0.1.0-next.0` is public, and its GitHub Release is a
-> prerelease. Not tried: a token with only `read:packages`. The first app's CI
-> will show that.
+> prerelease.
 
 <!--docz:tasks:start-->
 #### Tasks
@@ -382,22 +381,31 @@ app takes it.
 In spt's repository. It goes first because it uses the most options: a write
 list with bodies, a group check, a no-access page and an extra image source.
 
+> **2026-12-27: the code is done and in review.** Still to do: release and deploy
+> it, then make the checks below. spt keeps `signOut: "client_id"`. Its CI token
+> has only `read:packages`, and installs the package.
+>
+> The Keycloak check ran against 26.7.3 in Docker, with "Revoke Refresh Token"
+> on. Each page load made eight API calls at once, with the token about to expire
+> and then expired. Every call got a 200, from one refresh. spt's current release
+> got 401s in the same test and lost the session.
+
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add the prerelease at an exact version
-- [ ] Rewrite `app.ts` on the package, with today's cookie names and key label,
+- [x] Add the prerelease at an exact version
+- [x] Rewrite `app.ts` on the package, with today's cookie names and key label,
       `extra` and `admit` for groups, and its write list and image source
-- [ ] Choose `signOut`: keep `client_id`, or take the default
-- [ ] Turn on telemetry and add the `OTEL_*` variables to its deployment
-- [ ] Delete the copied modules and their tests. Keep the app's own: write list
+- [x] Choose `signOut`: keep `client_id`, or take the default
+- [x] Turn on telemetry and add the `OTEL_*` variables to its deployment
+- [x] Delete the copied modules and their tests. Keep the app's own: write list
       against its contract, session route, and one sign-in run
-- [ ] In the tests that stay, set the mock issuer's `apiAudience`, since its access
+- [x] In the tests that stay, set the mock issuer's `apiAudience`, since its access
       tokens are JWTs only with one, and pass groups as `user: { groups }`
-- [ ] Add a test that opens a cookie sealed by spt's current release
-- [ ] Update the image: the runtime install gets the build secret
+- [x] Add a test that opens a cookie sealed by spt's current release
+- [x] Update the image: the runtime install gets the build secret
 - [ ] Deploy, and check the list below
-- [ ] In a Keycloak test realm with "Revoke Refresh Token" on, run spt and load
+- [x] In a Keycloak test realm with "Revoke Refresh Token" on, run spt and load
       a page that makes several API calls as its token is about to expire
 - [ ] Fix what turns up in the package, release the next `-next` version, and
       take it
