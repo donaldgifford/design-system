@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 
 import { type Env, loadConfig, readOidc, readServer, readSession } from "../config";
 import type { Logger } from "../log";
@@ -29,15 +29,21 @@ const statuses = { token: 200, none: 401, unavailable: 503 } as const;
  */
 export function signInApp<X extends object = Record<never, never>>(
   issuer: Pick<MockIssuer, "url">,
-  options: Partial<Omit<SignInOptions<X>, "config">> & { env?: Record<string, string> } = {},
+  options: Partial<Omit<SignInOptions<X>, "config">> & {
+    env?: Record<string, string>;
+    middleware?: MiddlewareHandler[];
+  } = {},
 ) {
-  const { env, ...rest } = options;
+  const { env, middleware = [], ...rest } = options;
   const config = loadConfig({ ...validEnv, OIDC_ISSUER: issuer.url.href, ...env }, readAll);
   const lines: LogLine[] = [];
   const log: Logger = (level, msg, attrs) => lines.push({ level, msg, attrs });
   const signIn: SignIn<X> = createSignIn<X>({ config, cookies, log, ...rest });
 
   const app = new Hono();
+  for (const handler of middleware) {
+    app.use(handler);
+  }
   signIn.mount(app);
   app.get("/token", async (c) => {
     const result = await signIn.token(c);
