@@ -1,7 +1,6 @@
 {
   "name": "@donaldgifford/ui-server",
   "version": "0.0.0",
-  "private": true,
   "description": "The server in front of the apps built on the design system: sign-in, sessions, an API proxy, static files and tracing.",
   "license": "Apache-2.0",
   "type": "module",
