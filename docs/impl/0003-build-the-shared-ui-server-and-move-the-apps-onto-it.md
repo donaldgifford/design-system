@@ -184,22 +184,22 @@ is tested against.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
+- [x] `./log` and `./redirect`, from boop unchanged. Allow `console.log` in
       `log.ts` in `biome.json`, which the root rules refuse
-- [ ] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
+- [x] `./config`: `Env`, `loadConfig`, `ConfigError`, `readServer`,
       `readSession`, `readOidc`. A variable that is missing is reported once,
       not again as malformed
-- [ ] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
+- [x] `./session`: `SealedCookie` with the cookie's name sealed inside. Refuse
       another name, accept none
-- [ ] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
+- [x] `./static`: `mountStatic` with `signIn`, `publicPaths` and its server
       prefixes; `securityHeaders` with `imgSrc`, `styleSrc` and
       `base-uri 'self'`
-- [ ] `./health`: named checks and `upstreamCheck`
-- [ ] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
+- [x] `./health`: named checks and `upstreamCheck`
+- [x] `./testing`: `startMockIssuer`, `Browser` and `signIn`, with app names as
       options, refresh token rotation on or off, and a way to make the issuer
       refuse or stop answering
-- [ ] Move boop's tests for these modules, with its names as test values
-- [ ] Add a cookie sealed by boop's current code as a fixture, and test that it
+- [x] Move boop's tests for these modules, with its names as test values
+- [x] Add a cookie sealed by boop's current code as a fixture, and test that it
       opens
 
 <!--docz:tasks:end-->

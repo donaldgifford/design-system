@@ -65,6 +65,10 @@
   },
   "overrides": [
     {
+      "includes": ["packages/ui-server/src/log.ts"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
+    {
       "includes": [".storybook/*", "src/**/*.stories.tsx"],
       "linter": {
         "rules": {
