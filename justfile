@@ -17,7 +17,7 @@ lint-fix:
 
 # Lint Markdown
 lint-md:
-    markdownlint-cli2 "**/*.md" "#node_modules" "#.changeset" "#.claude"
+    markdownlint-cli2 "**/*.md" "#**/node_modules" "#.changeset" "#.claude"
 
 # Lint YAML
 lint-yaml:
@@ -43,6 +43,15 @@ typecheck:
 test *args:
     bun test {{ args }}
 
+# Type-check packages/ui-server
+ui-server-typecheck:
+    bun run --filter @donaldgifford/ui-server typecheck
+
+# packages/ui-server's tests, without the design system's fake DOM
+[working-directory: 'packages/ui-server']
+ui-server-test *args:
+    bun test {{ args }}
+
 # Storybook dev server on :6006
 storybook:
     bun --bun run storybook
@@ -64,7 +73,7 @@ add component:
     bunx --bun shadcn@4.22.1 add {{ component }}
 
 # Everything CI runs
-check: lint typecheck test lint-md lint-yaml lint-actions docs-validate
+check: lint typecheck ui-server-typecheck test ui-server-test lint-md lint-yaml lint-actions docs-validate
 
 # Record a change for the next release
 changeset:

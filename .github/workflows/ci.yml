@@ -72,8 +72,14 @@ jobs:
       - name: Typecheck
         run: just typecheck
 
+      - name: Typecheck ui-server
+        run: just ui-server-typecheck
+
       - name: Test
         run: just test
+
+      - name: Test ui-server
+        run: just ui-server-test
 
   storybook:
     name: Storybook build

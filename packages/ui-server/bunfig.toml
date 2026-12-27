@@ -1,0 +1,4 @@
+# The server's tests run on Bun as it is. The design system's fake DOM, which
+# the root bunfig.toml preloads, would replace fetch and Response's neighbours.
+[test]
+preload = []
