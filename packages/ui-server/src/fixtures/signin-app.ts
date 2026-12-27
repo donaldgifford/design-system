@@ -50,6 +50,7 @@ export function signInApp<X extends object = Record<never, never>>(
   const name = `__Host-${cookies.session}`;
 
   return {
+    app,
     config,
     signIn,
     browser,
