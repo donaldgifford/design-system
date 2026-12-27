@@ -440,23 +440,26 @@ list with bodies, a group check, a no-access page and an extra image source.
 In boop's repository. It has the browser tests, and the mock issuer runs as its
 own image there.
 
+> **2026-12-27: the code is done and in review.** Still to do: deploy it after spt,
+> then make the checks.
+
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add the prerelease at an exact version
-- [ ] Rewrite `app.ts` as in DESIGN-0001, with `callerBearer` on
-- [ ] Update what changes on purpose: 403 instead of 405 for an unlisted write,
+- [x] Add the prerelease at an exact version
+- [x] Rewrite `app.ts` as in DESIGN-0001, with `callerBearer` on
+- [x] Update what changes on purpose: 403 instead of 405 for an unlisted write,
       problems instead of `{error, message}`, and no paths in traces
-- [ ] Check that no script relies on the old 405 or error body
-- [ ] Delete the copied modules and their tests. Keep the write list and public
+- [x] Check that no script relies on the old 405 or error body
+- [x] Delete the copied modules and their tests. Keep the write list and public
       reads checked against its OpenAPI document
-- [ ] Keep `issuer-main.ts` and `stack.ts` in boop, since no other app runs the
+- [x] Keep `issuer-main.ts` and `stack.ts` in boop, since no other app runs the
       issuer as a process. Import `startMockIssuer` from the package
-- [ ] Update the test issuer's image. It copies `mock-issuer.ts` and clears
+- [x] Update the test issuer's image. It copies `mock-issuer.ts` and clears
       `.npmrc` today, so it needs the package and the build secret, in CI too
-- [ ] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
+- [x] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
       issuer's own `groups` option is gone, and TypeScript doesn't flag it there
-- [ ] Update the UI's own image the same way
+- [x] Update the UI's own image the same way
 - [ ] Run the Playwright suite, then deploy and make phase 7's checks that apply
 
 <!--docz:tasks:end-->
