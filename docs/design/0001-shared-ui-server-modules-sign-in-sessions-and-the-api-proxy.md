@@ -369,7 +369,12 @@ and two replicas at once, and the issuer usually still knows the user.
 `POST /auth/logout`, from the app's own origin only. It clears the session
 cookie, revokes the refresh token if the issuer supports that, and redirects to
 the issuer's sign-out page. Clearing the cookie doesn't depend on the issuer
-answering.
+answering, and each step waits 2 seconds for it at most.
+
+If a request that is still running has just renewed the session, the renewed
+refresh token is revoked as well. That request's answer still puts its cookie
+back in the browser, so the session can work until its access token expires, a
+few minutes at most, and can't be renewed.
 
 `signOut` is `id_token_hint` by default or `client_id`, as RFC-0004 settled:
 
@@ -608,7 +613,9 @@ The only stored state is two encrypted cookies. There is no database.
 
 Both are `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`. The format is
 unchanged: a JWE (`dir`, `A256GCM`), split into numbered parts above 3,800
-bytes, up to 10 parts. Keys come from `UI_SESSION_KEYS` through HKDF with the
+bytes, 14,000 bytes in all. Bun answers 431 to a request with more than 16 KB
+of headers, so a larger cookie would lock the browser out. Writing one is an
+error instead. Keys come from `UI_SESSION_KEYS` through HKDF with the
 app's `keyLabel`. The first key seals and any key opens.
 
 **Size.** With the mock issuer's short tokens, a session is 2,116 bytes with
