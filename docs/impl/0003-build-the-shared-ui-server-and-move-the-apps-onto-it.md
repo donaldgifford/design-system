@@ -339,12 +339,9 @@ is tested against.
 The first published version, `0.1.0-next.0`, tried from the registry before any
 app takes it.
 
-> **Blocked since 2026-12-26** on merging #58 to #63. The tasks still open here,
-> and phases 7 to 10, need the published package. Tried ahead of that with the
-> packed tarball: the README's app on TypeScript 5.9 and 7, an image on a
-> read-only filesystem, and boop's and spt's own tests on scratch copies of
-> their servers. They failed only where DESIGN-0001 changes behaviour, or where they need their API
-> contract.
+> **Released 2026-12-27.** `0.1.0-next.0` is public, and its GitHub Release is a
+> prerelease. Not tried: a token with only `read:packages`. The first app's CI
+> will show that.
 
 <!--docz:tasks:start-->
 #### Tasks
@@ -354,14 +351,14 @@ app takes it.
 - [x] Release any waiting design system changes first
 - [x] In one pull request: remove `private`, run `changeset pre enter next`,
       and add a minor changeset for `ui-server`
-- [ ] Merge the version pull request, and check the tag and that the GitHub
+- [x] Merge the version pull request, and check the tag and that the GitHub
       Release is marked as a prerelease
-- [ ] Check the package's visibility on GitHub. GitHub's docs say a new package
+- [x] Check the package's visibility on GitHub. GitHub's docs say a new package
       starts private and isn't changed by the repository's visibility. Making
       it public can't be undone
-- [ ] Install it from the registry in a scratch app: typecheck on TypeScript
+- [x] Install it from the registry in a scratch app: typecheck on TypeScript
       5.9 and 7, start the server, and sign in through the mock issuer
-- [ ] Build a scratch image with the runtime install using the `NPM_TOKEN`
+- [x] Build a scratch image with the runtime install using the `NPM_TOKEN`
       build secret, and start it with a read-only filesystem
 
 <!--docz:tasks:end-->
@@ -567,7 +564,7 @@ In this repository. The apps' changes are listed in their phases.
 - [x] Two servers sharing one issuer (phase 3)
 - [ ] Cookies from boop's current code (phase 2) and from each app's last
       release (phases 7, 8 and 10)
-- [ ] The published package in a scratch app and image (phases 6 and 9)
+- [ ] The published package in a scratch app and image (phase 6 done, phase 9)
 - [ ] Each app's own suite, then the checks in its deployment (phases 7, 8
       and 10)
 
