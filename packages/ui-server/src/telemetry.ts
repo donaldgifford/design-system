@@ -19,6 +19,7 @@ import type { MiddlewareHandler } from "hono";
 
 import { ConfigError, type Vars } from "./config";
 import type { Logger } from "./log";
+import { requestUrl } from "./request-url";
 
 const rootSamplers = {
   always_on: () => new AlwaysOnSampler(),
@@ -132,7 +133,7 @@ export function tracing(): MiddlewareHandler {
   return httpInstrumentationMiddleware({
     captureActiveRequests: false,
     // This is read before routing, so the pattern isn't known. http.route has it.
-    getUrlFull: (c) => new URL(c.req.url).origin,
+    getUrlFull: (c) => requestUrl(c).origin,
   });
 }
 

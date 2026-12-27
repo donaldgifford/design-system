@@ -8,6 +8,7 @@ import { Issuer, type Outcome } from "./issuer";
 import type { Logger } from "./log";
 import { Once } from "./once";
 import { safeReturnPath } from "./redirect";
+import { requestUrl } from "./request-url";
 import { epochSeconds, SealedCookie, type Session } from "./session";
 
 export { groupsOf, type NoAccess, noAccessPage } from "./access";
@@ -222,7 +223,7 @@ export function createSignIn<X extends object = Record<never, never>>(
     }
     // The issuer sent the browser to PUBLIC_URL. Behind a proxy the request may
     // name an internal host, so the URL is rebuilt.
-    const { search } = new URL(c.req.url);
+    const { search } = requestUrl(c);
     const outcome = await exchange(found.attempt, new URL(`/auth/callback${search}`, publicUrl));
     if (outcome.kind === "unavailable") {
       // The attempt is kept, so reloading the page can still finish it.

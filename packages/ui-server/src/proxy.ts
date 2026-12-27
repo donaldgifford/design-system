@@ -5,6 +5,7 @@ import type { UpstreamFetch } from "./fetch";
 import type { Logger } from "./log";
 import type { TokenResult } from "./oidc";
 import { pathMatcher } from "./path-template";
+import { requestUrl } from "./request-url";
 
 export type { UpstreamFetch } from "./fetch";
 
@@ -89,7 +90,7 @@ export function mountProxy(app: Hono, options: ProxyOptions): void {
 
   app.all("/api/*", async (c) => {
     const { method } = c.req;
-    const { pathname, search } = new URL(c.req.url);
+    const { pathname, search } = requestUrl(c);
     const requestId = c.req.header("x-request-id") || crypto.randomUUID();
     // Set on c, so it is on every answer below.
     c.header("x-request-id", requestId);
