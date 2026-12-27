@@ -1,6 +1,8 @@
 import { resolve, sep } from "node:path";
 import type { Context, Hono, MiddlewareHandler } from "hono";
 
+import { requestUrl } from "./request-url";
+
 export interface SecurityHeadersOptions {
   /** Where images may load from besides the app, such as "https://img.example.com". */
   imgSrc?: readonly string[];
@@ -81,7 +83,7 @@ export function mountStatic(app: Hono, options: StaticOptions): void {
       }
     }
     if (options.signIn && !publicPaths.has(path) && !(await options.signIn.session(c))) {
-      const url = new URL(c.req.url);
+      const url = requestUrl(c);
       const returnTo = encodeURIComponent(url.pathname + url.search);
       return c.redirect(`/auth/login?return_to=${returnTo}`, 302);
     }
