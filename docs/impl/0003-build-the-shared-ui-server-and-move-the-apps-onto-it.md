@@ -381,8 +381,8 @@ app takes it.
 In spt's repository. It goes first because it uses the most options: a write
 list with bodies, a group check, a no-access page and an extra image source.
 
-> **2026-12-27: the code is done and in review.** Still to do: release and deploy
-> it, then make the checks below. spt keeps `signOut: "client_id"`. Its CI token
+> **Deployed 2026-12-28.** Still to do: the checks below that need someone signed
+> in, and trying a rollback once. spt keeps `signOut: "client_id"`. Its CI token
 > has only `read:packages`, and installs the package.
 >
 > The Keycloak check ran against 26.7.3 in Docker, with "Revoke Refresh Token"
