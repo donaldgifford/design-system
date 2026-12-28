@@ -381,8 +381,12 @@ app takes it.
 In spt's repository. It goes first because it uses the most options: a write
 list with bodies, a group check, a no-access page and an extra image source.
 
-> **Deployed 2026-12-28.** Still to do: the checks below that need someone signed
-> in, and trying a rollback once. spt keeps `signOut: "client_id"`. Its CI token
+> **Deployed 2026-12-28, and checked.** The logs and traces show a session from an
+> hour before the deploy still working, its token renewed on the first API call,
+> then writes, a sign-out and a new sign-in, with no warnings. One trace runs from
+> the UI server into the API. They don't show anyone getting the no-access page,
+> which a test covers. No live rollback was tried: spt's old code opens the new
+> cookies, checked locally. Nothing turned up to fix in the package. spt keeps `signOut: "client_id"`. Its CI token
 > has only `read:packages`, and installs the package.
 >
 > The Keycloak check ran against 26.7.3 in Docker, with "Revoke Refresh Token"
@@ -404,10 +408,10 @@ list with bodies, a group check, a no-access page and an extra image source.
       tokens are JWTs only with one, and pass groups as `user: { groups }`
 - [x] Add a test that opens a cookie sealed by spt's current release
 - [x] Update the image: the runtime install gets the build secret
-- [ ] Deploy, and check the list below
+- [x] Deploy, and check the list below
 - [x] In a Keycloak test realm with "Revoke Refresh Token" on, run spt and load
       a page that makes several API calls as its token is about to expire
-- [ ] Fix what turns up in the package, release the next `-next` version, and
+- [x] Fix what turns up in the package, release the next `-next` version, and
       take it
 
 <!--docz:tasks:end-->
