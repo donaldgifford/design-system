@@ -37,5 +37,6 @@ docz create adr "Your ADR Title"
 | ADR-0002 | Use Storybook as the only component catalog | Accepted | 2026-11-15 | Donald Gifford | [0002-use-storybook-as-the-only-component-catalog.md](0002-use-storybook-as-the-only-component-catalog.md) |
 | ADR-0003 | Build components on Tailwind v4, shadcn and Base UI | Accepted | 2026-11-15 | Donald Gifford | [0003-build-components-on-tailwind-v4-shadcn-and-base-ui.md](0003-build-components-on-tailwind-v4-shadcn-and-base-ui.md) |
 | ADR-0004 | Author tokens as CSS in oklch with shadcn semantic names | Accepted | 2026-11-15 | Donald Gifford | [0004-author-tokens-as-css-in-oklch-with-shadcn-semantic-names.md](0004-author-tokens-as-css-in-oklch-with-shadcn-semantic-names.md) |
+| ADR-0005 | Publish to npmjs.org with trusted publishing | Accepted | 2026-12-29 | Donald Gifford | [0005-publish-to-npmjsorg-with-trusted-publishing.md](0005-publish-to-npmjsorg-with-trusted-publishing.md) |
 <!-- markdownlint-restore -->
 <!-- END DOCZ AUTO-GENERATED -->

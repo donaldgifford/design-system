@@ -10,20 +10,14 @@ The package is `@donaldgifford/ui-server`. It runs on [Bun](https://bun.sh) and
 is. An app keeps its own `app.ts`, `main.ts`, write list and routes, and takes
 the rest from here.
 
-> **Status:** 0.x, published to GitHub Packages. Expect breaking changes
+> **Status:** 0.x, published to npmjs.org. Expect breaking changes
 > between minor versions until 1.0. The design is
 > [DESIGN-0001](https://github.com/donaldgifford/design-system/tree/main/docs/design).
 
 ## Installing it
 
-GitHub Packages wants a token even for a public package. In the app's `.npmrc`:
-
-```ini
-@donaldgifford:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-```
-
-`NPM_TOKEN` needs `read:packages` and nothing more. Then, at an exact version:
+The package is public on [npmjs.org](https://www.npmjs.com/package/@donaldgifford/ui-server),
+so it needs no `.npmrc` and no token. Install it at an exact version:
 
 ```sh
 bun add --exact @donaldgifford/ui-server hono
@@ -39,15 +33,18 @@ bun add @hono/otel @opentelemetry/api @opentelemetry/context-async-hooks \
 ```
 
 It is a runtime dependency, unlike the design system, so an image's runtime
-install needs the token too. Mount it as a build secret, and it ends up in no
-layer:
+stage installs it too. That needs no secret:
 
 ```dockerfile
-COPY package.json bun.lock .npmrc ./
-RUN --mount=type=secret,id=NPM_TOKEN,required=true \
-    NPM_TOKEN="$(cat /run/secrets/NPM_TOKEN)" \
-    bun install --frozen-lockfile --production
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 ```
+
+`0.1.0-next.0` was first published to GitHub Packages. An app that installed
+it from there removes the `@donaldgifford:registry` and
+`//npm.pkg.github.com/:_authToken` lines from its `.npmrc`, drops the
+`NPM_TOKEN` build secret, and regenerates `bun.lock`, which records the old
+registry's URLs.
 
 ## A whole app
 
