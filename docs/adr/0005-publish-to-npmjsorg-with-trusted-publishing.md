@@ -108,17 +108,19 @@ Checked on 2026-12-29:
   published by hand, then its trusted publisher is added.
 - Each consuming repository makes a one-time change: drop the scope and token
   lines from `.npmrc` and regenerate the lockfile.
-- In prerelease mode changesets publishes to `latest`, not `next`, a package
-  whose every version is a prerelease and that has a `latest` tag. If
-  `ui-server` gets `latest` on its first publish, `next` stays on
-  `0.1.0-next.0` until 0.1.0. Apps pin exact versions, so this only matters to
-  a range or a tag.
+- npmjs.org gave `ui-server` a `latest` tag on its first publish, so `latest`
+  points at `0.1.0-next.0` until 0.1.0 is released. Apps pin exact versions,
+  so this only matters to a range or a tag.
 
 <!--docz:negative:end-->
 
 <!--docz:neutral:start-->
 ### Neutral
 
+- Each package has a `0.0.0-stage` version, a placeholder npmjs.org made at
+  the first publish. It also keeps changesets publishing `ui-server`
+  prereleases to `next`: changesets moves a package to `latest` only when
+  every published version is a prerelease of the current tag.
 - Versions before 0.6.0 exist only on GitHub Packages.
 - `id-token: write` covers the whole release job. Splitting it into the
   action's `version` and `publish` sub-actions would narrow that, and is not
