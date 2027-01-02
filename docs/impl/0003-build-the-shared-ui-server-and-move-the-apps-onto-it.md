@@ -444,8 +444,12 @@ list with bodies, a group check, a no-access page and an extra image source.
 In boop's repository. It has the browser tests, and the mock issuer runs as its
 own image there.
 
-> **2026-12-27: the code is done and in review.** Still to do: deploy it after spt,
-> then make the checks.
+> **Deployed 2026-12-28, and checked by 2027-01-02.** The traces show a session
+> from before the deploy still working, sign-ins, a write that reached the
+> workflow it starts, and a sign-out. One trace runs from the UI server into the
+> API. An anonymous API call got a 401 problem and a cross-origin write a 403.
+> Reading the API with a script's own token was checked locally, not in the
+> deployment. Nothing turned up to fix in the package.
 
 <!--docz:tasks:start-->
 #### Tasks
@@ -464,7 +468,7 @@ own image there.
 - [x] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
       issuer's own `groups` option is gone, and TypeScript doesn't flag it there
 - [x] Update the UI's own image the same way
-- [ ] Run the Playwright suite, then deploy and make phase 7's checks that apply
+- [x] Run the Playwright suite, then deploy and make phase 7's checks that apply
 
 <!--docz:tasks:end-->
 
@@ -487,9 +491,10 @@ own image there.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Check that spt and boop are deployed on the same, latest prerelease. There
-      is no minimum time: release once phases 7 and 8 pass
-- [ ] Go through both apps' logs for refused refreshes, failed callbacks, and
+- [x] Check that spt and boop are deployed on the same, latest prerelease. There
+      is no minimum time: release once phases 7 and 8 pass. Both run `next.0`;
+      `next.1` only moved the package to npmjs.org, and its `src` is identical
+- [x] Go through both apps' logs for refused refreshes, failed callbacks, and
       401s that shouldn't be there
 - [ ] Update DESIGN-0001 with anything that turned out differently
 - [ ] Run `changeset pre exit`, and merge the version pull request
