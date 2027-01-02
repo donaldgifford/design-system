@@ -339,12 +339,8 @@ is tested against.
 The first published version, `0.1.0-next.0`, tried from the registry before any
 app takes it.
 
-> **Blocked since 2026-12-26** on merging #58 to #63. The tasks still open here,
-> and phases 7 to 10, need the published package. Tried ahead of that with the
-> packed tarball: the README's app on TypeScript 5.9 and 7, an image on a
-> read-only filesystem, and boop's and spt's own tests on scratch copies of
-> their servers. They failed only where DESIGN-0001 changes behaviour, or where they need their API
-> contract.
+> **Released 2026-12-27.** `0.1.0-next.0` is public, and its GitHub Release is a
+> prerelease.
 
 <!--docz:tasks:start-->
 #### Tasks
@@ -354,14 +350,14 @@ app takes it.
 - [x] Release any waiting design system changes first
 - [x] In one pull request: remove `private`, run `changeset pre enter next`,
       and add a minor changeset for `ui-server`
-- [ ] Merge the version pull request, and check the tag and that the GitHub
+- [x] Merge the version pull request, and check the tag and that the GitHub
       Release is marked as a prerelease
-- [ ] Check that the package installs from npmjs.org with no token
+- [x] Check that the package installs from npmjs.org with no token
       ([ADR-0005](../adr/0005-publish-to-npmjsorg-with-trusted-publishing.md)
       moved it off GitHub Packages)
-- [ ] Install it from the registry in a scratch app: typecheck on TypeScript
+- [x] Install it from the registry in a scratch app: typecheck on TypeScript
       5.9 and 7, start the server, and sign in through the mock issuer
-- [ ] Build a scratch image with the runtime install, which needs no token,
+- [x] Build a scratch image with the runtime install, which needs no token,
       and start it with a read-only filesystem
 
 <!--docz:tasks:end-->
@@ -385,24 +381,37 @@ app takes it.
 In spt's repository. It goes first because it uses the most options: a write
 list with bodies, a group check, a no-access page and an extra image source.
 
+> **Deployed 2026-12-28, and checked.** The logs and traces show a session from an
+> hour before the deploy still working, its token renewed on the first API call,
+> then writes, a sign-out and a new sign-in, with no warnings. One trace runs from
+> the UI server into the API. They don't show anyone getting the no-access page,
+> which a test covers. No live rollback was tried: spt's old code opens the new
+> cookies, checked locally. Nothing turned up to fix in the package. spt keeps `signOut: "client_id"`. Its CI token
+> has only `read:packages`, and installs the package.
+>
+> The Keycloak check ran against 26.7.3 in Docker, with "Revoke Refresh Token"
+> on. Each page load made eight API calls at once, with the token about to expire
+> and then expired. Every call got a 200, from one refresh. spt's current release
+> got 401s in the same test and lost the session.
+
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add the prerelease at an exact version
-- [ ] Rewrite `app.ts` on the package, with today's cookie names and key label,
+- [x] Add the prerelease at an exact version
+- [x] Rewrite `app.ts` on the package, with today's cookie names and key label,
       `extra` and `admit` for groups, and its write list and image source
-- [ ] Choose `signOut`: keep `client_id`, or take the default
-- [ ] Turn on telemetry and add the `OTEL_*` variables to its deployment
-- [ ] Delete the copied modules and their tests. Keep the app's own: write list
+- [x] Choose `signOut`: keep `client_id`, or take the default
+- [x] Turn on telemetry and add the `OTEL_*` variables to its deployment
+- [x] Delete the copied modules and their tests. Keep the app's own: write list
       against its contract, session route, and one sign-in run
-- [ ] In the tests that stay, set the mock issuer's `apiAudience`, since its access
+- [x] In the tests that stay, set the mock issuer's `apiAudience`, since its access
       tokens are JWTs only with one, and pass groups as `user: { groups }`
-- [ ] Add a test that opens a cookie sealed by spt's current release
-- [ ] Update the image: the runtime install gets the build secret
-- [ ] Deploy, and check the list below
-- [ ] In a Keycloak test realm with "Revoke Refresh Token" on, run spt and load
+- [x] Add a test that opens a cookie sealed by spt's current release
+- [x] Update the image: the runtime install gets the build secret
+- [x] Deploy, and check the list below
+- [x] In a Keycloak test realm with "Revoke Refresh Token" on, run spt and load
       a page that makes several API calls as its token is about to expire
-- [ ] Fix what turns up in the package, release the next `-next` version, and
+- [x] Fix what turns up in the package, release the next `-next` version, and
       take it
 
 <!--docz:tasks:end-->
@@ -435,24 +444,31 @@ list with bodies, a group check, a no-access page and an extra image source.
 In boop's repository. It has the browser tests, and the mock issuer runs as its
 own image there.
 
+> **Deployed 2026-12-28, and checked by 2027-01-02.** The traces show a session
+> from before the deploy still working, sign-ins, a write that reached the
+> workflow it starts, and a sign-out. One trace runs from the UI server into the
+> API. An anonymous API call got a 401 problem and a cross-origin write a 403.
+> Reading the API with a script's own token was checked locally, not in the
+> deployment. Nothing turned up to fix in the package.
+
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Add the prerelease at an exact version
-- [ ] Rewrite `app.ts` as in DESIGN-0001, with `callerBearer` on
-- [ ] Update what changes on purpose: 403 instead of 405 for an unlisted write,
+- [x] Add the prerelease at an exact version
+- [x] Rewrite `app.ts` as in DESIGN-0001, with `callerBearer` on
+- [x] Update what changes on purpose: 403 instead of 405 for an unlisted write,
       problems instead of `{error, message}`, and no paths in traces
-- [ ] Check that no script relies on the old 405 or error body
-- [ ] Delete the copied modules and their tests. Keep the write list and public
+- [x] Check that no script relies on the old 405 or error body
+- [x] Delete the copied modules and their tests. Keep the write list and public
       reads checked against its OpenAPI document
-- [ ] Keep `issuer-main.ts` and `stack.ts` in boop, since no other app runs the
+- [x] Keep `issuer-main.ts` and `stack.ts` in boop, since no other app runs the
       issuer as a process. Import `startMockIssuer` from the package
-- [ ] Update the test issuer's image. It copies `mock-issuer.ts` and clears
+- [x] Update the test issuer's image. It copies `mock-issuer.ts` and clears
       `.npmrc` today, so it needs the package and the build secret, in CI too
-- [ ] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
+- [x] In `issuer-main.ts`, pass `ISSUER_GROUPS` as `user: { groups }`. The mock
       issuer's own `groups` option is gone, and TypeScript doesn't flag it there
-- [ ] Update the UI's own image the same way
-- [ ] Run the Playwright suite, then deploy and make phase 7's checks that apply
+- [x] Update the UI's own image the same way
+- [x] Run the Playwright suite, then deploy and make phase 7's checks that apply
 
 <!--docz:tasks:end-->
 
@@ -475,9 +491,10 @@ own image there.
 <!--docz:tasks:start-->
 #### Tasks
 
-- [ ] Check that spt and boop are deployed on the same, latest prerelease. There
-      is no minimum time: release once phases 7 and 8 pass
-- [ ] Go through both apps' logs for refused refreshes, failed callbacks, and
+- [x] Check that spt and boop are deployed on the same, latest prerelease. There
+      is no minimum time: release once phases 7 and 8 pass. Both run `next.0`;
+      `next.1` only moved the package to npmjs.org, and its `src` is identical
+- [x] Go through both apps' logs for refused refreshes, failed callbacks, and
       401s that shouldn't be there
 - [ ] Update DESIGN-0001 with anything that turned out differently
 - [ ] Run `changeset pre exit`, and merge the version pull request
@@ -567,7 +584,7 @@ In this repository. The apps' changes are listed in their phases.
 - [x] Two servers sharing one issuer (phase 3)
 - [ ] Cookies from boop's current code (phase 2) and from each app's last
       release (phases 7, 8 and 10)
-- [ ] The published package in a scratch app and image (phases 6 and 9)
+- [ ] The published package in a scratch app and image (phase 6 done, phase 9)
 - [ ] Each app's own suite, then the checks in its deployment (phases 7, 8
       and 10)
 
