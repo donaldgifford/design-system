@@ -179,6 +179,10 @@ flowchart LR
 Solid arrows inside the server are the order in which routes are mounted.
 `mountStatic` goes last because it answers everything left over.
 
+With `tracing()` first, health probes are traced too, and in a quiet app they are
+nearly all of its traces. An app that doesn't want them calls `mountHealth`
+before `tracing()`, as spt does.
+
 The proxy takes a `token` function, not a session. It has no OIDC code, so an
 app with another kind of sign-in can still use it.
 
@@ -481,7 +485,7 @@ takes from lore:
 none, because boop samples a tenth of requests and lore samples all of them. No
 headers, bodies, paths or query strings are recorded. Spans carry the route
 pattern only, because a path can name a repository. For boop this drops the path
-it records today.
+it records today. `url.full` is cut down to the app's origin.
 
 A request continues the caller's trace. Baggage is not propagated: nothing here
 sets any, so it would only pass on what the caller sent.
