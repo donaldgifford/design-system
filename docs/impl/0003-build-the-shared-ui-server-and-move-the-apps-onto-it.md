@@ -352,13 +352,13 @@ app takes it.
       and add a minor changeset for `ui-server`
 - [x] Merge the version pull request, and check the tag and that the GitHub
       Release is marked as a prerelease
-- [x] Check the package's visibility on GitHub. GitHub's docs say a new package
-      starts private and isn't changed by the repository's visibility. Making
-      it public can't be undone
+- [x] Check that the package installs from npmjs.org with no token
+      ([ADR-0005](../adr/0005-publish-to-npmjsorg-with-trusted-publishing.md)
+      moved it off GitHub Packages)
 - [x] Install it from the registry in a scratch app: typecheck on TypeScript
       5.9 and 7, start the server, and sign in through the mock issuer
-- [x] Build a scratch image with the runtime install using the `NPM_TOKEN`
-      build secret, and start it with a read-only filesystem
+- [x] Build a scratch image with the runtime install, which needs no token,
+      and start it with a read-only filesystem
 
 <!--docz:tasks:end-->
 
@@ -590,8 +590,8 @@ In this repository. The apps' changes are listed in their phases.
 
 - A Keycloak realm for testing, with "Revoke Refresh Token" on (phase 7)
 - Write access to each app's repository, and a way to deploy it
-- `NPM_TOKEN` as a build secret for the runtime install in each app's image
-  build, and for boop's test issuer image
+- Each app installs from npmjs.org: the GitHub Packages lines are gone from
+  its `.npmrc` and its lockfile is regenerated (ADR-0005)
 - Design system releases are held, or go out as `-next` versions, from phase 6
   to phase 9
 - The apps' move to design system 0.7.0 doesn't block this. Do it in a separate

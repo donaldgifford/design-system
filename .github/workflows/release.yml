@@ -7,10 +7,12 @@ on:
 
 concurrency: release-${{ github.ref }}
 
+# id-token lets npm exchange the workflow's OIDC token for a short-lived
+# publish token (trusted publishing). No npm token is stored anywhere.
 permissions:
   contents: write
   pull-requests: write
-  packages: write
+  id-token: write
 
 jobs:
   release:
@@ -32,7 +34,9 @@ jobs:
 
       # With changesets pending this opens or updates the "version packages"
       # pull request. With none pending it publishes any version not yet on
-      # the registry and creates the GitHub Release.
+      # npmjs.org and creates the GitHub Release. Each package's trusted
+      # publisher on npmjs.org names this file, so renaming it breaks the
+      # publish.
       - name: Create the version PR or publish
         uses: changesets/action@v2
         with:
@@ -40,5 +44,3 @@ jobs:
           publish-script: bun run release
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
-        env:
-          NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}

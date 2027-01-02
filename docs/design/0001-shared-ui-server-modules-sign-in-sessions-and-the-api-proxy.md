@@ -666,7 +666,7 @@ issuer over real HTTP. New tests cover:
 - its write list and public reads against its own OpenAPI document
 - its cookie names and key label, by opening a cookie from its last release
 - sign-in, a refresh, a write and sign-out in its own end-to-end run
-- that its image starts, now that a runtime package comes from GitHub Packages
+- that its image starts, now that the runtime stage installs a package of ours
 
 <!--docz:testing:end-->
 
@@ -680,10 +680,9 @@ the small modules. Each app does the same steps in one pull request:
 2. Replace its modules with the package's, passing in today's cookie names and
    key label.
 3. Delete its copies and the tests that moved. Keep the tests listed above.
-4. In the Dockerfile's runtime install stage, copy the real `.npmrc` and mount
-   the `NPM_TOKEN` build secret, as the build stage does. Today that stage
-   clears `.npmrc` and has no token, because the design system is only needed at
-   build time.
+4. In the Dockerfile's runtime install stage, install the package. Since
+   [ADR-0005](../adr/0005-publish-to-npmjsorg-with-trusted-publishing.md) it
+   comes from npmjs.org, so the stage needs no `.npmrc` and no build secret.
 5. Deploy, and check that a session from before the deploy still works.
 
 **Going back** is a normal image rollback. Old servers open new session
@@ -701,8 +700,8 @@ out when both have run on one.
 Keep this period short, because it holds up design system releases. Leaving the
 mode early would also release `ui-server` 0.1.0 early.
 
-**First publish.** Check that the new package is public on GitHub Packages
-before any app depends on it.
+**First publish.** Check that the new package installs from npmjs.org with no
+token before any app depends on it.
 
 <!--docz:rollout:end-->
 
@@ -801,6 +800,10 @@ RFC-0004 wants spt and boop to try a prerelease before 0.1.0.
 
 > **Resolved 2026-12-26: (a).** The runtime install stage gets the `NPM_TOKEN`
 > build secret.
+>
+> **Changed 2026-12-29:** the package moved to npmjs.org
+> ([ADR-0005](../adr/0005-publish-to-npmjsorg-with-trusted-publishing.md)), so
+> the runtime install needs no secret. Still (a), without the token.
 
 - a. **(recommended)** Give the runtime install stage the `NPM_TOKEN` build secret, as the
   build stage has. The token never ends up in a layer.

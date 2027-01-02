@@ -13,7 +13,7 @@ The component catalog is the
 [Storybook](https://donaldgifford.github.io/design-system/), deployed from
 `main`.
 
-> **Status:** 0.x, published to GitHub Packages. Expect breaking changes
+> **Status:** 0.x, published to npmjs.org. Expect breaking changes
 > between minor versions until 1.0. See [RFC-0001](docs/rfc/) for the plan
 > and [IMPL-0001](docs/impl/) for progress.
 
@@ -100,20 +100,26 @@ inline scripts, serve the same lines as a small blocking script file.
 `ModeToggle` (`shell/mode-toggle`) is the control; it is given the mode
 and stores nothing.
 
-### Installing from GitHub Packages
+### Installing
 
-GitHub Packages needs a token to install, even for a public package. In the
-consuming repo add an `.npmrc`:
+The package is public on [npmjs.org](https://www.npmjs.com/package/@donaldgifford/design-system),
+so it installs with no `.npmrc` and no token:
+
+```sh
+bun add --exact @donaldgifford/design-system
+```
+
+Versions up to 0.7.0 were first published to GitHub Packages. A repo that
+installed from there removes these two lines from its `.npmrc`, drops
+`NPM_TOKEN` from CI and Docker builds, and regenerates its lockfile, which
+records the old registry's URLs (`rm bun.lock && bun install`):
 
 ```ini
 @donaldgifford:registry=https://npm.pkg.github.com/
 //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
 ```
 
-Set `NPM_TOKEN` to a personal access token with `read:packages` locally. In
-GitHub Actions pass `NPM_TOKEN: ${{ secrets.GITHUB_TOKEN }}` to the install
-step, and pass it as a build secret to any Docker build that installs
-dependencies.
+Of the versions before 0.7.0, only 0.6.0 is on npmjs.org.
 
 ### Coming from Radix-based shadcn
 
@@ -350,7 +356,7 @@ strings differ throughout; the table lists what differs beyond them. The
 - **Versions and changelog.** [changesets](https://github.com/changesets/changesets).
   Run `just changeset` in any pull request that changes the published
   package. Merging to `main` opens a "version packages" pull request;
-  merging that one publishes to GitHub Packages and creates a GitHub
+  merging that one publishes to npmjs.org and creates a GitHub
   Release.
 - **Two packages.** This repository also holds `@donaldgifford/ui-server`,
   in `packages/ui-server`. The two are versioned separately and neither

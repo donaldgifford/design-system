@@ -55,6 +55,9 @@ package are public.
   creates a GitHub Release and tag.
 - **Registry:** GitHub Packages (`npm.pkg.github.com`), `access: public`.
   CI publishes with the workflow's built-in token.
+  Replaced on 2026-12-29 by
+  [ADR-0005](0005-publish-to-npmjsorg-with-trusted-publishing.md): the
+  registry is npmjs.org.
 - **Changelog:** `CHANGELOG.md` is written by changesets. git-cliff is not
   used in this repo.
 - Until the first release is ready, `package.json` keeps `"private": true`

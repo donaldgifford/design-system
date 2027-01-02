@@ -1,14 +1,15 @@
 # Tool versions for local development and CI. `mise install` once per checkout.
 
 [env]
-# .env.local is gitignored. Put NPM_TOKEN (GitHub Packages) there.
+# .env.local is gitignored. Local-only variables go there.
 _.file = ".env.local"
 
 [tools]
 # Runtime and package manager
 # renovate: datasource=github-releases depName=oven-sh/bun extractVersion=^bun-v(?<version>.+)$
 bun = "1.4.4"
-# changesets publishes through npm, and Storybook expects node on PATH
+# changesets publishes through npm, and Storybook expects node on PATH. npm
+# trusted publishing needs node 22.14.0 and npm 11.5.1 or later.
 node = "24.14.0"
 
 # Formatters and linters for docs, YAML and workflows
